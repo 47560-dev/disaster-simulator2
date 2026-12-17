@@ -2,11 +2,211 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Disasters in Thailand</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ภัยพิบัติในประเทศไทย | Disaster Simulator</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.page-heading {
+    text-align: center;
+    margin: 45px 0 35px;
+}
+
+.thailand-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 30px;
+    margin: 30px 0 45px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.thailand-symbol {
+    font-size: 65px;
+    flex-shrink: 0;
+}
+
+.flip-instruction {
+    text-align: center;
+    color: var(--muted);
+    margin: 20px 0 30px;
+}
+
+/* FLIP CARDS */
+.thailand-flip-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+    margin: 30px 0 60px;
+}
+
+.thailand-card {
+    height: 350px;
+    perspective: 1200px;
+    cursor: pointer;
+    outline: none;
+}
+
+.thailand-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.8s ease;
+    border-radius: 18px;
+}
+
+.thailand-card.flipped .thailand-card-inner {
+    transform: rotateY(180deg);
+}
+
+.thailand-front,
+.thailand-back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 18px;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.thailand-front {
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+}
+
+.thailand-icon {
+    font-size: 42px;
+    margin-bottom: 10px;
+}
+
+.thailand-front h2 {
+    color: var(--accent);
+    margin: 8px 0 12px;
+}
+
+.thailand-front p {
+    line-height: 1.7;
+}
+
+.risk-tag {
+    margin-top: auto;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--surface2);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.thailand-back {
+    transform: rotateY(180deg);
+    background: #101827;
+}
+
+.thailand-back img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thailand-back::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.88),
+        rgba(0,0,0,0.05) 70%
+    );
+    pointer-events: none;
+}
+
+.thailand-back-caption {
+    position: absolute;
+    z-index: 2;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    color: white;
+}
+
+.thailand-back-caption h2 {
+    margin: 0 0 8px;
+    color: #42d5f5;
+}
+
+.thailand-back-caption p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.thailand-card:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 5px;
+    border-radius: 18px;
+}
+
+/* NOTE */
+.thailand-note {
+    padding: 30px;
+    margin: 35px 0 55px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.thailand-note h2 {
+    color: var(--accent);
+    margin-top: 0;
+}
+
+.thailand-note p {
+    line-height: 1.8;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .thailand-flip-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .thailand-flip-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .thailand-card {
+        height: 320px;
+    }
+
+    .thailand-intro {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .thailand-card-inner {
+        transition: none;
+    }
+}
+</style>
 </head>
+
 <body>
 
 <header class="navbar">
@@ -15,7 +215,7 @@
     <nav class="nav-links">
         <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
         <a href="knowledge.html" data-th="ความรู้ภัยพิบัติ" data-en="Knowledge">ความรู้ภัยพิบัติ</a>
-        <a href="thailand.html" data-th="ภัยพิบัติในไทย" data-en="Thailand">ภัยพิบัติในไทย</a>
+        <a href="thailand.html" class="active" data-th="ภัยพิบัติในไทย" data-en="Thailand">ภัยพิบัติในไทย</a>
         <a href="world.html" data-th="ภัยพิบัติทั่วโลก" data-en="World">ภัยพิบัติทั่วโลก</a>
         <a href="simulation.html" data-th="จำลองสถานการณ์" data-en="Simulation">จำลองสถานการณ์</a>
         <a href="safety.html" data-th="คู่มือเอาตัวรอด" data-en="Safety Guide">คู่มือเอาตัวรอด</a>
@@ -44,10 +244,12 @@
     <section class="thailand-intro">
         <div>
             <span class="section-label">THAILAND</span>
+
             <h2 data-th="ประเทศไทยกับความเสี่ยงภัยพิบัติ"
                 data-en="Thailand and Disaster Risks">
                 ประเทศไทยกับความเสี่ยงภัยพิบัติ
             </h2>
+
             <p data-th="ประเทศไทยมีลักษณะภูมิประเทศและสภาพอากาศที่หลากหลาย จึงอาจเผชิญภัยพิบัติหลายรูปแบบ เช่น น้ำท่วม ภัยแล้ง พายุ และไฟป่า"
                data-en="Thailand has diverse geography and climate conditions, making it vulnerable to various disasters such as floods, droughts, storms, and wildfires.">
                 ประเทศไทยมีลักษณะภูมิประเทศและสภาพอากาศที่หลากหลาย
@@ -55,6 +257,7 @@
                 พายุ และไฟป่า
             </p>
         </div>
+
         <div class="thailand-symbol">🇹🇭</div>
     </section>
 
@@ -64,72 +267,219 @@
         ประเภทภัยพิบัติที่พบในประเทศไทย
     </h2>
 
-    <section class="knowledge-grid">
+    <p class="flip-instruction"
+       data-th="คลิกที่การ์ดเพื่อพลิกดูภาพภัยพิบัติ"
+       data-en="Click a card to reveal a disaster image.">
+        คลิกที่การ์ดเพื่อพลิกดูภาพภัยพิบัติ
+    </p>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">🌊</div>
-            <h2 data-th="น้ำท่วม" data-en="Flood">น้ำท่วม</h2>
-            <p data-th="เกิดได้จากฝนตกหนัก น้ำป่าไหลหลาก และแม่น้ำล้นตลิ่ง ส่งผลกระทบต่อบ้านเรือน พื้นที่เกษตร และการเดินทาง"
-               data-en="Caused by heavy rainfall, flash floods, and overflowing rivers. It can affect homes, farmland, and transportation.">
-                เกิดได้จากฝนตกหนัก น้ำป่าไหลหลาก และแม่น้ำล้นตลิ่ง
-                ส่งผลกระทบต่อบ้านเรือนและพื้นที่เกษตร
-            </p>
-            <div class="risk-tag">FLOOD RISK</div>
+    <section class="thailand-flip-grid">
+
+        <!-- 1 FLOOD -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">🌊</div>
+                    <h2 data-th="น้ำท่วม" data-en="Flood">น้ำท่วม</h2>
+
+                    <p data-th="เกิดได้จากฝนตกหนัก น้ำป่าไหลหลาก และแม่น้ำล้นตลิ่ง ส่งผลกระทบต่อบ้านเรือน พื้นที่เกษตร และการเดินทาง"
+                       data-en="Caused by heavy rainfall, flash floods, and overflowing rivers. It can affect homes, farmland, and transportation.">
+                        เกิดได้จากฝนตกหนัก น้ำป่าไหลหลาก
+                        และแม่น้ำล้นตลิ่ง ส่งผลกระทบต่อบ้านเรือน
+                        พื้นที่เกษตร และการเดินทาง
+                    </p>
+
+                    <div class="risk-tag">FLOOD RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://www.clipmass.com/upload/news/67/66818_full.jpg"
+                         alt="ภาพน้ำท่วมในประเทศไทย ปี 2554"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="น้ำท่วม" data-en="Flood">น้ำท่วม</h2>
+                        <p data-th="ภาพเหตุการณ์น้ำท่วมในประเทศไทย"
+                           data-en="Flooding in Thailand.">
+                            ภาพเหตุการณ์น้ำท่วมในประเทศไทย
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">☀️</div>
-            <h2 data-th="ภัยแล้ง" data-en="Drought">ภัยแล้ง</h2>
-            <p data-th="เกิดจากการขาดแคลนฝนเป็นเวลานาน ทำให้แหล่งน้ำลดลงและส่งผลกระทบต่อการเกษตร"
-               data-en="A prolonged lack of rainfall that reduces water supplies and affects agriculture.">
-                เกิดจากการขาดแคลนฝนเป็นเวลานาน
-                ทำให้แหล่งน้ำลดลงและส่งผลกระทบต่อการเกษตร
-            </p>
-            <div class="risk-tag">DROUGHT RISK</div>
+        <!-- 2 DROUGHT -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">☀️</div>
+                    <h2 data-th="ภัยแล้ง" data-en="Drought">ภัยแล้ง</h2>
+
+                    <p data-th="เกิดจากการขาดแคลนฝนเป็นเวลานาน ทำให้แหล่งน้ำลดลงและส่งผลกระทบต่อการเกษตร"
+                       data-en="A prolonged lack of rainfall that reduces water supplies and affects agriculture.">
+                        เกิดจากการขาดแคลนฝนเป็นเวลานาน
+                        ทำให้แหล่งน้ำลดลงและส่งผลกระทบต่อการเกษตร
+                    </p>
+
+                    <div class="risk-tag">DROUGHT RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://static.thairath.co.th/media/Dtbezn3nNUxytg04OYXupoYlWXx1wx7jCV7i7FTyz4PdvP.jpg"
+                         alt="ภาพพื้นที่แห้งแล้งในภาคตะวันออกเฉียงเหนือของไทย"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="ภัยแล้ง" data-en="Drought">ภัยแล้ง</h2>
+                        <p data-th="ภาพพื้นที่แห้งแล้งในภาคอีสาน"
+                           data-en="Drought conditions in northeastern Thailand.">
+                            ภาพพื้นที่แห้งแล้งในภาคอีสาน
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">🌪️</div>
-            <h2 data-th="พายุและลมแรง" data-en="Storms">พายุและลมแรง</h2>
-            <p data-th="อาจทำให้เกิดฝนตกหนัก คลื่นลมแรง ต้นไม้หักโค่น และความเสียหายต่ออาคารบ้านเรือน"
-               data-en="Can cause heavy rain, strong winds, falling trees, and damage to buildings.">
-                อาจทำให้เกิดฝนตกหนัก คลื่นลมแรง
-                และความเสียหายต่ออาคารบ้านเรือน
-            </p>
-            <div class="risk-tag">STORM RISK</div>
+        <!-- 3 STORM -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">🌪️</div>
+                    <h2 data-th="พายุและลมแรง" data-en="Storms">พายุและลมแรง</h2>
+
+                    <p data-th="อาจทำให้เกิดฝนตกหนัก คลื่นลมแรง ต้นไม้หักโค่น และความเสียหายต่ออาคารบ้านเรือน"
+                       data-en="Can cause heavy rain, strong winds, falling trees, and damage to buildings.">
+                        อาจทำให้เกิดฝนตกหนัก คลื่นลมแรง
+                        ต้นไม้หักโค่น และความเสียหายต่ออาคารบ้านเรือน
+                    </p>
+
+                    <div class="risk-tag">STORM RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://www.tmd.go.th/media/_book/pic_danger04.jpg"
+                         alt="ภาพความเสียหายจากพายุในประเทศไทย"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="พายุและลมแรง" data-en="Storms">พายุและลมแรง</h2>
+                        <p data-th="ภาพความเสียหายจากพายุในประเทศไทย"
+                           data-en="Storm damage in Thailand.">
+                            ภาพความเสียหายจากพายุในประเทศไทย
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">🔥</div>
-            <h2 data-th="ไฟป่าและหมอกควัน" data-en="Wildfire and Haze">ไฟป่าและหมอกควัน</h2>
-            <p data-th="พบปัญหาไฟป่าและหมอกควันในบางพื้นที่ โดยเฉพาะช่วงฤดูแล้ง ส่งผลต่อป่าไม้และคุณภาพอากาศ"
-               data-en="Wildfires and haze can affect some areas, especially during the dry season, harming forests and air quality.">
-                พบปัญหาไฟป่าและหมอกควันในบางพื้นที่
-                โดยเฉพาะช่วงฤดูแล้ง
-            </p>
-            <div class="risk-tag">WILDFIRE RISK</div>
+        <!-- 4 WILDFIRE -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">🔥</div>
+                    <h2 data-th="ไฟป่าและหมอกควัน"
+                        data-en="Wildfire and Haze">ไฟป่าและหมอกควัน</h2>
+
+                    <p data-th="พบปัญหาไฟป่าและหมอกควันในบางพื้นที่ โดยเฉพาะช่วงฤดูแล้ง ส่งผลต่อป่าไม้และคุณภาพอากาศ"
+                       data-en="Wildfires and haze can affect some areas, especially during the dry season, harming forests and air quality.">
+                        พบปัญหาไฟป่าและหมอกควันในบางพื้นที่
+                        โดยเฉพาะช่วงฤดูแล้ง ส่งผลต่อป่าไม้และคุณภาพอากาศ
+                    </p>
+
+                    <div class="risk-tag">WILDFIRE RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://www.pattayamail.com/wp-content/uploads/2021/01/t-03-Thailand-efforts-to-reduce-field-burning-and-smog-in-Chiang-Mai-and-northern-region-1.jpg"
+                         alt="ภาพไฟป่าและหมอกควันในภาคเหนือของประเทศไทย"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="ไฟป่าและหมอกควัน"
+                            data-en="Wildfire and Haze">ไฟป่าและหมอกควัน</h2>
+                        <p data-th="ภาพไฟป่าในพื้นที่ภาคเหนือของไทย"
+                           data-en="Wildfire in northern Thailand.">
+                            ภาพไฟป่าในพื้นที่ภาคเหนือของไทย
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">🌍</div>
-            <h2 data-th="แผ่นดินไหว" data-en="Earthquake">แผ่นดินไหว</h2>
-            <p data-th="อาจเกิดแรงสั่นสะเทือนจากการเคลื่อนตัวของรอยเลื่อน และบางครั้งอาจได้รับแรงสั่นสะเทือนจากประเทศใกล้เคียง"
-               data-en="Ground shaking can result from fault movement or earthquakes in neighboring countries.">
-                อาจเกิดแรงสั่นสะเทือนจากการเคลื่อนตัวของรอยเลื่อน
-                หรือจากแผ่นดินไหวในประเทศใกล้เคียง
-            </p>
-            <div class="risk-tag">EARTHQUAKE RISK</div>
+        <!-- 5 EARTHQUAKE -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">🌍</div>
+                    <h2 data-th="แผ่นดินไหว" data-en="Earthquake">แผ่นดินไหว</h2>
+
+                    <p data-th="อาจเกิดแรงสั่นสะเทือนจากการเคลื่อนตัวของรอยเลื่อน และบางครั้งอาจได้รับแรงสั่นสะเทือนจากประเทศใกล้เคียง"
+                       data-en="Ground shaking can result from fault movement or earthquakes in neighboring countries.">
+                        อาจเกิดแรงสั่นสะเทือนจากการเคลื่อนตัวของรอยเลื่อน
+                        และบางครั้งอาจได้รับแรงสั่นสะเทือนจากประเทศใกล้เคียง
+                    </p>
+
+                    <div class="risk-tag">EARTHQUAKE RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://gdb.voanews.com/84dcb4cd-59bc-4b37-83c1-058a1144658f_w1080_r0_s.jpg"
+                         alt="ภาพความเสียหายจากแผ่นดินไหวเชียงราย ปี 2557"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="แผ่นดินไหว" data-en="Earthquake">แผ่นดินไหว</h2>
+                        <p data-th="ภาพความเสียหายจากแผ่นดินไหวจังหวัดเชียงราย"
+                           data-en="Earthquake damage in Chiang Rai.">
+                            ภาพความเสียหายจากแผ่นดินไหวจังหวัดเชียงราย
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
-        <article class="knowledge-card">
-            <div class="knowledge-icon">⛰️</div>
-            <h2 data-th="ดินถล่ม" data-en="Landslide">ดินถล่ม</h2>
-            <p data-th="มักเกี่ยวข้องกับฝนตกหนักต่อเนื่องในพื้นที่ลาดชัน ทำให้ดินและหินเคลื่อนตัวลงมาตามพื้นที่สูง"
-               data-en="Often associated with prolonged heavy rain on steep slopes, causing soil and rocks to move downhill.">
-                มักเกี่ยวข้องกับฝนตกหนักต่อเนื่องในพื้นที่ลาดชัน
-                ทำให้ดินและหินเคลื่อนตัวลงมาตามพื้นที่สูง
-            </p>
-            <div class="risk-tag">LANDSLIDE RISK</div>
+        <!-- 6 LANDSLIDE -->
+        <article class="thailand-card" tabindex="0" role="button" aria-pressed="false">
+            <div class="thailand-card-inner">
+
+                <div class="thailand-front">
+                    <div class="thailand-icon">⛰️</div>
+                    <h2 data-th="ดินถล่ม" data-en="Landslide">ดินถล่ม</h2>
+
+                    <p data-th="มักเกี่ยวข้องกับฝนตกหนักต่อเนื่องในพื้นที่ลาดชัน ทำให้ดินและหินเคลื่อนตัวลงมาตามพื้นที่สูง"
+                       data-en="Often associated with prolonged heavy rain on steep slopes, causing soil and rocks to move downhill.">
+                        มักเกี่ยวข้องกับฝนตกหนักต่อเนื่องในพื้นที่ลาดชัน
+                        ทำให้ดินและหินเคลื่อนตัวลงมาตามพื้นที่สูง
+                    </p>
+
+                    <div class="risk-tag">LANDSLIDE RISK</div>
+                </div>
+
+                <div class="thailand-back">
+                    <img src="https://image.posttoday.com/media/content/2018/07/29/E67983BC54D64E3D8C914AA1215BEB76.jpg"
+                         alt="ภาพดินถล่มในจังหวัดน่าน ประเทศไทย"
+                         loading="lazy">
+
+                    <div class="thailand-back-caption">
+                        <h2 data-th="ดินถล่ม" data-en="Landslide">ดินถล่ม</h2>
+                        <p data-th="ภาพเหตุการณ์ดินถล่มในจังหวัดน่าน"
+                           data-en="Landslide in Nan Province, Thailand.">
+                            ภาพเหตุการณ์ดินถล่มในจังหวัดน่าน
+                        </p>
+                    </div>
+                </div>
+
+            </div>
         </article>
 
     </section>
@@ -139,6 +489,7 @@
             data-en="Monitoring Disaster Information">
             การติดตามข้อมูลภัยพิบัติ
         </h2>
+
         <p data-th="ควรติดตามประกาศเตือนภัยจากหน่วยงานราชการ และตรวจสอบข้อมูลล่าสุดก่อนวางแผนเดินทางหรือทำกิจกรรมในพื้นที่เสี่ยง"
            data-en="Follow official government warnings and check the latest information before traveling or entering risk areas.">
             ควรติดตามประกาศเตือนภัยจากหน่วยงานราชการ
@@ -158,9 +509,8 @@
 
     <div class="disaster-popup">
 
-        <button class="popup-close" id="closeAlert" aria-label="Close">
-            ×
-        </button>
+        <button class="popup-close" id="closeAlert"
+                aria-label="Close">×</button>
 
         <div class="popup-header">
             <span class="popup-label">⚠ MAJOR DISASTERS IN THAILAND</span>
@@ -282,37 +632,67 @@
 
     </div>
 </div>
-<!-- END MAJOR DISASTERS POPUP -->
-
-
 
 <script src="script.js"></script>
 
 <script>
-    const disasterPopup = document.getElementById("disasterAlert");
-    const closePopupButton = document.getElementById("closeAlert");
-    const confirmPopupButton = document.getElementById("confirmAlert");
+/* FLIP CARDS */
+document.querySelectorAll(".thailand-card").forEach(card => {
 
-    function closeDisasterPopup() {
-        disasterPopup.style.display = "none";
+    function flipCard() {
+        const isFlipped = card.classList.toggle("flipped");
+
+        card.setAttribute(
+            "aria-pressed",
+            isFlipped ? "true" : "false"
+        );
     }
 
-    closePopupButton.addEventListener("click", closeDisasterPopup);
-    confirmPopupButton.addEventListener("click", closeDisasterPopup);
+    card.addEventListener("click", flipCard);
 
+    // Keyboard support: Enter and Space
+    card.addEventListener("keydown", function(event) {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            flipCard();
+        }
+    });
+
+});
+
+/* MAJOR DISASTERS POPUP */
+const disasterPopup = document.getElementById("disasterAlert");
+const closePopupButton = document.getElementById("closeAlert");
+const confirmPopupButton = document.getElementById("confirmAlert");
+
+function closeDisasterPopup() {
+    if (disasterPopup) {
+        disasterPopup.style.display = "none";
+    }
+}
+
+if (closePopupButton) {
+    closePopupButton.addEventListener("click", closeDisasterPopup);
+}
+
+if (confirmPopupButton) {
+    confirmPopupButton.addEventListener("click", closeDisasterPopup);
+}
+
+if (disasterPopup) {
     disasterPopup.addEventListener("click", function(event) {
         if (event.target === disasterPopup) {
             closeDisasterPopup();
         }
     });
+}
 
-    document.addEventListener("keydown", function(event) {
-        if (event.key === "Escape") {
-            closeDisasterPopup();
-        }
-    });
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        closeDisasterPopup();
+    }
+});
 </script>
 
 </body>
 </html>
-

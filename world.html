@@ -6,7 +6,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>World Disasters | Disaster Simulator</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .page-heading {
+            text-align: center;
+            margin: 45px 0 35px;
+        }
+
+        .world-intro {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+            padding: 30px;
+            margin: 30px 0 45px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .world-symbol {
+            font-size: 65px;
+            flex-shrink: 0;
+        }
+
+        .world-events {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin: 30px 0 60px;
+        }
+
+        .world-event-card {
+            padding: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .world-event-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .world-event-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .world-event-year {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .world-event-type {
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: var(--surface2);
+            color: var(--accent);
+            font-size: 13px;
+        }
+
+        .world-event-icon {
+            font-size: 35px;
+            margin: 15px 0 5px;
+        }
+
+        .world-event-image {
+            display: block;
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin: 15px 0;
+            background: var(--surface2);
+        }
+
+        .world-event-card h2 {
+            color: var(--accent);
+            margin: 15px 0 8px;
+        }
+
+        .world-event-card p {
+            line-height: 1.8;
+        }
+
+        .world-event-location {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .world-note {
+            padding: 30px;
+            margin: 35px 0 55px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .world-note h2 {
+            color: var(--accent);
+            margin-top: 0;
+        }
+
+        .world-note p {
+            line-height: 1.8;
+        }
+
+        @media (max-width: 800px) {
+            .world-events {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .world-intro {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .world-event-image {
+                height: 210px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
 <header class="navbar">
@@ -16,7 +147,7 @@
         <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
         <a href="knowledge.html" data-th="ความรู้ภัยพิบัติ" data-en="Knowledge">ความรู้ภัยพิบัติ</a>
         <a href="thailand.html" data-th="ภัยพิบัติในไทย" data-en="Thailand">ภัยพิบัติในไทย</a>
-        <a href="world.html" data-th="ภัยพิบัติทั่วโลก" data-en="World">ภัยพิบัติทั่วโลก</a>
+        <a href="world.html" class="active" data-th="ภัยพิบัติทั่วโลก" data-en="World">ภัยพิบัติทั่วโลก</a>
         <a href="simulation.html" data-th="จำลองสถานการณ์" data-en="Simulation">จำลองสถานการณ์</a>
         <a href="safety.html" data-th="คู่มือเอาตัวรอด" data-en="Safety Guide">คู่มือเอาตัวรอด</a>
     </nav>
@@ -44,10 +175,12 @@
     <section class="world-intro">
         <div>
             <span class="section-label">WORLDWIDE</span>
+
             <h2 data-th="บทเรียนจากเหตุการณ์ทั่วโลก"
                 data-en="Lessons from Around the World">
                 บทเรียนจากเหตุการณ์ทั่วโลก
             </h2>
+
             <p data-th="ภัยพิบัติสามารถเกิดขึ้นได้ในทุกภูมิภาค การเรียนรู้เหตุการณ์ในอดีตช่วยให้เราเข้าใจความเสี่ยงและเห็นความสำคัญของการเตรียมพร้อม"
                data-en="Disasters can happen in every region. Learning from past events helps us understand risks and the importance of preparedness.">
                 ภัยพิบัติสามารถเกิดขึ้นได้ในทุกภูมิภาค
@@ -55,6 +188,7 @@
                 และเห็นความสำคัญของการเตรียมพร้อม
             </p>
         </div>
+
         <div class="world-symbol">🌍</div>
     </section>
 
@@ -66,6 +200,7 @@
 
     <section class="world-events">
 
+        <!-- 1. INDIAN OCEAN TSUNAMI -->
         <article class="world-event-card">
             <div class="world-event-top">
                 <span class="world-event-year">2004</span>
@@ -73,16 +208,26 @@
                       data-th="สึนามิ"
                       data-en="Tsunami">สึนามิ</span>
             </div>
+
             <div class="world-event-icon">🌊</div>
+
+            <img
+                class="world-event-image"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Aceh_2004_tsunami_standing_mosque_USGS.jpg?width=1200"
+                alt="เหตุการณ์สึนามิในอาเจะห์ ประเทศอินโดนีเซีย"
+                loading="lazy">
+
             <h2 data-th="สึนามิมหาสมุทรอินเดีย"
                 data-en="Indian Ocean Tsunami">
                 สึนามิมหาสมุทรอินเดีย
             </h2>
+
             <p class="world-event-location"
                data-th="อินโดนีเซียและประเทศรอบมหาสมุทรอินเดีย"
                data-en="Indonesia and countries around the Indian Ocean">
                 อินโดนีเซียและประเทศรอบมหาสมุทรอินเดีย
             </p>
+
             <p data-th="26 ธันวาคม 2547 เกิดแผ่นดินไหวขนาดใหญ่ใกล้เกาะสุมาตรา ประเทศอินโดนีเซีย ทำให้เกิดคลื่นสึนามิที่ส่งผลกระทบต่อหลายประเทศในภูมิภาคมหาสมุทรอินเดีย"
                data-en="On 26 December 2004, a powerful earthquake near Sumatra, Indonesia, generated a tsunami that affected many countries around the Indian Ocean.">
                 26 ธันวาคม 2547 เกิดแผ่นดินไหวขนาดใหญ่ใกล้เกาะสุมาตรา
@@ -91,6 +236,7 @@
             </p>
         </article>
 
+        <!-- 2. HAITI EARTHQUAKE -->
         <article class="world-event-card">
             <div class="world-event-top">
                 <span class="world-event-year">2010</span>
@@ -98,16 +244,26 @@
                       data-th="แผ่นดินไหว"
                       data-en="Earthquake">แผ่นดินไหว</span>
             </div>
+
             <div class="world-event-icon">🌍</div>
+
+            <img
+                class="world-event-image"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Haiti_earthquake_damage.jpg?width=1200"
+                alt="ความเสียหายจากแผ่นดินไหวในประเทศเฮติ"
+                loading="lazy">
+
             <h2 data-th="แผ่นดินไหวเฮติ"
                 data-en="Haiti Earthquake">
                 แผ่นดินไหวเฮติ
             </h2>
+
             <p class="world-event-location"
                data-th="กรุงปอร์โตแปรงซ์ ประเทศเฮติ"
                data-en="Port-au-Prince, Haiti">
                 กรุงปอร์โตแปรงซ์ ประเทศเฮติ
             </p>
+
             <p data-th="12 มกราคม 2553 เกิดแผ่นดินไหวขนาด 7.0 ใกล้กรุงปอร์โตแปรงซ์ สร้างความเสียหายอย่างหนักต่ออาคาร บ้านเรือน และโครงสร้างพื้นฐาน"
                data-en="On 12 January 2010, a magnitude 7.0 earthquake struck near Port-au-Prince, causing severe damage to buildings, homes, and infrastructure.">
                 12 มกราคม 2553 เกิดแผ่นดินไหวขนาด 7.0
@@ -116,6 +272,7 @@
             </p>
         </article>
 
+        <!-- 3. JAPAN EARTHQUAKE AND TSUNAMI -->
         <article class="world-event-card">
             <div class="world-event-top">
                 <span class="world-event-year">2011</span>
@@ -125,16 +282,26 @@
                     แผ่นดินไหวและสึนามิ
                 </span>
             </div>
+
             <div class="world-event-icon">🌊</div>
+
+            <img
+                class="world-event-image"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Sendai_Airport_aerial_photograph_taken_on_the_day_after_the_2011_Tohoku_earthquake.jpg?width=1200"
+                alt="ภาพสนามบินเซนไดหลังเหตุแผ่นดินไหวและสึนามิญี่ปุ่น"
+                loading="lazy">
+
             <h2 data-th="แผ่นดินไหวและสึนามิญี่ปุ่น"
                 data-en="Japan Earthquake and Tsunami">
                 แผ่นดินไหวและสึนามิญี่ปุ่น
             </h2>
+
             <p class="world-event-location"
                data-th="ภูมิภาคโทโฮคุ ประเทศญี่ปุ่น"
                data-en="Tohoku region, Japan">
                 ภูมิภาคโทโฮคุ ประเทศญี่ปุ่น
             </p>
+
             <p data-th="11 มีนาคม 2554 เกิดแผ่นดินไหวขนาด 9.0 นอกชายฝั่งญี่ปุ่น ก่อให้เกิดคลื่นสึนามิและส่งผลกระทบต่อโรงไฟฟ้านิวเคลียร์ฟุกุชิมะ"
                data-en="On 11 March 2011, a magnitude 9.0 earthquake off Japan's coast generated a tsunami and affected the Fukushima nuclear power plant.">
                 11 มีนาคม 2554 เกิดแผ่นดินไหวขนาด 9.0
@@ -143,6 +310,7 @@
             </p>
         </article>
 
+        <!-- 4. CYCLONE NARGIS -->
         <article class="world-event-card">
             <div class="world-event-top">
                 <span class="world-event-year">2008</span>
@@ -150,16 +318,26 @@
                       data-th="พายุไซโคลน"
                       data-en="Cyclone">พายุไซโคลน</span>
             </div>
+
             <div class="world-event-icon">🌀</div>
+
+            <img
+                class="world-event-image"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/Myanmar_-_Cyclone_Nargis.jpg?width=1200"
+                alt="ผลกระทบจากพายุไซโคลนนาร์กิสในประเทศเมียนมา"
+                loading="lazy">
+
             <h2 data-th="พายุไซโคลนนาร์กิส"
                 data-en="Cyclone Nargis">
                 พายุไซโคลนนาร์กิส
             </h2>
+
             <p class="world-event-location"
                data-th="ประเทศเมียนมา"
                data-en="Myanmar">
                 ประเทศเมียนมา
             </p>
+
             <p data-th="เดือนพฤษภาคม 2551 พายุไซโคลนนาร์กิสพัดเข้าสู่พื้นที่สามเหลี่ยมปากแม่น้ำอิรวดี ทำให้เกิดน้ำท่วมและความเสียหายเป็นวงกว้าง"
                data-en="In May 2008, Cyclone Nargis struck Myanmar's Irrawaddy Delta, causing widespread flooding and destruction.">
                 เดือนพฤษภาคม 2551 พายุไซโคลนนาร์กิสพัดเข้าสู่
@@ -168,6 +346,7 @@
             </p>
         </article>
 
+        <!-- 5. TÜRKIYE-SYRIA EARTHQUAKE -->
         <article class="world-event-card">
             <div class="world-event-top">
                 <span class="world-event-year">2023</span>
@@ -175,16 +354,26 @@
                       data-th="แผ่นดินไหว"
                       data-en="Earthquake">แผ่นดินไหว</span>
             </div>
+
             <div class="world-event-icon">🏚️</div>
+
+            <img
+                class="world-event-image"
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/2023_Turkey_earthquake.jpg?width=1200"
+                alt="ความเสียหายจากแผ่นดินไหวในประเทศตุรกี ปี 2023"
+                loading="lazy">
+
             <h2 data-th="แผ่นดินไหวตุรกี–ซีเรีย"
                 data-en="Türkiye–Syria Earthquake">
                 แผ่นดินไหวตุรกี–ซีเรีย
             </h2>
+
             <p class="world-event-location"
                data-th="ประเทศตุรกีและซีเรีย"
                data-en="Türkiye and Syria">
                 ประเทศตุรกีและซีเรีย
             </p>
+
             <p data-th="6 กุมภาพันธ์ 2566 เกิดแผ่นดินไหวขนาด 7.8 ตามด้วยแรงสั่นสะเทือนขนาดใหญ่อีกครั้ง ส่งผลให้หลายเมืองในตุรกีและซีเรียได้รับความเสียหาย"
                data-en="On 6 February 2023, a magnitude 7.8 earthquake followed by another major tremor caused severe damage in cities across Türkiye and Syria.">
                 6 กุมภาพันธ์ 2566 เกิดแผ่นดินไหวขนาด 7.8
@@ -200,6 +389,7 @@
             data-en="What We Learn from Disasters">
             สิ่งที่เราเรียนรู้จากภัยพิบัติ
         </h2>
+
         <p data-th="การเตรียมพร้อม การแจ้งเตือนที่รวดเร็ว และความรู้ในการรับมือภัยพิบัติ เป็นสิ่งสำคัญที่ช่วยลดความเสี่ยงและความสูญเสีย"
            data-en="Preparedness, timely warnings, and disaster awareness are important in reducing risks and losses.">
             การเตรียมพร้อม การแจ้งเตือนที่รวดเร็ว
@@ -215,5 +405,6 @@
 </footer>
 
 <script src="script.js"></script>
+
 </body>
 </html>

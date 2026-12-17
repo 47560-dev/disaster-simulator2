@@ -1,0 +1,1231 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คู่มือเอาตัวรอด | Disaster Simulator</title>
+
+    <style>
+        :root {
+            --bg: #080d18;
+            --surface: #111a2b;
+            --surface2: #17243a;
+            --accent: #35b9e8;
+            --text: #edf5ff;
+            --muted: #9aabc0;
+            --border: #263850;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* EMERGENCY POPUP */
+
+        .emergency-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.82);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 18px;
+            overflow-y: auto;
+        }
+
+        .emergency-overlay[hidden] {
+            display: none !important;
+        }
+
+        .emergency-popup {
+            width: 100%;
+            max-width: 760px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #101827;
+            border: 3px solid #ff3030;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 0 18px rgba(255, 35, 35, 0.55);
+            animation: emergencyPulse 1.2s infinite;
+        }
+
+        @keyframes emergencyPulse {
+            0%, 100% {
+                border-color: #ff3030;
+                box-shadow: 0 0 12px rgba(255, 35, 35, 0.45);
+            }
+
+            50% {
+                border-color: #ff8585;
+                box-shadow: 0 0 28px rgba(255, 35, 35, 0.95);
+            }
+        }
+
+        .emergency-title {
+            text-align: center;
+            color: #ff5555;
+            font-size: clamp(21px, 4vw, 29px);
+            margin-bottom: 7px;
+        }
+
+        .emergency-subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .emergency-popup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 13px;
+        }
+
+        .emergency-item {
+            background: #17243a;
+            border: 1px solid #34455f;
+            border-radius: 11px;
+            padding: 16px;
+        }
+
+        .emergency-item h3 {
+            color: #ff7777;
+            font-size: 16px;
+            margin-bottom: 7px;
+        }
+
+        .emergency-item p,
+        .emergency-item li {
+            color: #c3cede;
+            font-size: 13px;
+        }
+
+        .emergency-item ul {
+            padding-left: 18px;
+            margin-top: 7px;
+        }
+
+        .emergency-item li {
+            margin-bottom: 5px;
+        }
+
+        .popup-number {
+            display: inline-block;
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 3px 0;
+        }
+
+        .popup-link {
+            display: inline-block;
+            margin-top: 9px;
+            color: #55c9f4;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .popup-link:hover {
+            text-decoration: underline;
+        }
+
+        .popup-sources {
+            margin-top: 17px;
+            padding: 14px;
+            background: #0c1728;
+            border: 1px solid #34455f;
+            border-radius: 10px;
+        }
+
+        .popup-sources h3 {
+            color: #55c9f4;
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .popup-sources a {
+            color: #55c9f4;
+            font-size: 12px;
+            display: block;
+            margin: 4px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .popup-warning {
+            color: #ffd48a;
+            font-size: 12px;
+            margin-top: 13px;
+            text-align: center;
+        }
+
+        .close-emergency {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            background: #b92323;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-emergency:hover {
+            background: #e33333;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .emergency-popup {
+                animation: none;
+            }
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: #0d1728;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 19px;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent);
+        }
+
+        .language-btn {
+            background: var(--surface2);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 8px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .page-container {
+            max-width: 1150px;
+            margin: auto;
+            padding: 55px 22px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 35px 15px 45px;
+        }
+
+        .hero-tag {
+            color: var(--accent);
+            letter-spacing: 2px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .hero h1 {
+            font-size: clamp(28px, 5vw, 43px);
+            margin: 15px 0;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .section-title {
+            margin: 35px 0 20px;
+            font-size: 23px;
+        }
+
+        .disaster-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .disaster-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 23px;
+            transition: 0.2s;
+        }
+
+        .disaster-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .disaster-icon {
+            font-size: 35px;
+            margin-bottom: 10px;
+        }
+
+        .disaster-card h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .disaster-card p {
+            color: var(--muted);
+            font-size: 13px;
+            min-height: 65px;
+        }
+
+        .guide-button {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 9px 15px;
+            background: #12344a;
+            border: 1px solid var(--accent);
+            border-radius: 7px;
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .guide-section {
+            margin-top: 45px;
+            scroll-margin-top: 25px;
+        }
+
+        .guide-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .guide-heading span {
+            font-size: 35px;
+        }
+
+        .guide-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .guide-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .guide-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 20px;
+        }
+
+        .guide-card h3 {
+            color: var(--accent);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .guide-card ul {
+            padding-left: 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .guide-card li {
+            margin-bottom: 7px;
+        }
+
+        .warning {
+            margin-top: 16px;
+            background: #302719;
+            border: 1px solid #80612c;
+            border-radius: 9px;
+            padding: 16px;
+            color: #f4d79b;
+            font-size: 13px;
+        }
+
+        .source {
+            margin-top: 35px;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .source a {
+            color: var(--accent);
+        }
+
+        /* EMERGENCY INFORMATION SECTION */
+
+        .info-section {
+            margin-top: 45px;
+            scroll-margin-top: 25px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .info-card h3 {
+            color: var(--accent);
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .info-card p,
+        .info-card li {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .info-card ul {
+            padding-left: 20px;
+            margin-top: 10px;
+        }
+
+        .info-card li {
+            margin-bottom: 7px;
+        }
+
+        .emergency-number {
+            display: inline-block;
+            color: var(--text);
+            font-size: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            margin: 5px 0;
+        }
+
+        .info-link {
+            display: inline-block;
+            color: var(--accent);
+            margin-top: 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .info-link:hover {
+            text-decoration: underline;
+        }
+
+        .alert-note {
+            margin-top: 14px;
+            padding: 13px;
+            border-radius: 8px;
+            background: #102b3b;
+            border: 1px solid #24516a;
+            color: #c7eaff;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 800px) {
+            .disaster-grid,
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .navbar {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .disaster-grid,
+            .guide-content,
+            .info-grid,
+            .emergency-popup-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                justify-content: center;
+            }
+
+            .emergency-popup {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- EMERGENCY POPUP: แสดงทันทีเมื่อเข้าหน้า -->
+
+<div class="emergency-overlay" id="emergencyModal">
+    <div class="emergency-popup"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="emergencyTitle">
+
+        <h2 class="emergency-title"
+            id="emergencyTitle"
+            data-th="🚨 ช่องทางแจ้งเหตุฉุกเฉิน"
+            data-en="🚨 Emergency Contacts & Alerts">
+            🚨 ช่องทางแจ้งเหตุฉุกเฉิน
+        </h2>
+
+        <p class="emergency-subtitle"
+           data-th="โปรดจดจำช่องทางเหล่านี้ เพื่อใช้เมื่อเกิดเหตุภัยพิบัติ"
+           data-en="Remember these important contacts in case of a disaster.">
+            โปรดจดจำช่องทางเหล่านี้ เพื่อใช้เมื่อเกิดเหตุภัยพิบัติ
+        </p>
+
+        <div class="emergency-popup-grid">
+
+            <div class="emergency-item">
+                <h3 data-th="☎️ สายด่วน ปภ. 1784"
+                    data-en="☎️ DDPM Hotline 1784">
+                    ☎️ สายด่วน ปภ. 1784
+                </h3>
+
+                <a class="popup-number" href="tel:1784">1784</a>
+
+                <p data-th="โทรแจ้งเหตุสาธารณภัยและขอความช่วยเหลือจากกรมป้องกันและบรรเทาสาธารณภัย"
+                   data-en="Call the Department of Disaster Prevention and Mitigation to report disasters and request assistance.">
+                    โทรแจ้งเหตุสาธารณภัยและขอความช่วยเหลือจากกรมป้องกันและบรรเทาสาธารณภัย
+                </p>
+            </div>
+
+            <div class="emergency-item">
+                <h3 data-th="💬 แจ้งเหตุผ่าน LINE"
+                    data-en="💬 Report via LINE">
+                    💬 แจ้งเหตุผ่าน LINE
+                </h3>
+
+                <p data-th="ใช้บัญชี LINE ปภ. รับแจ้งเหตุ เพื่อแจ้งเหตุและส่งตำแหน่งให้เจ้าหน้าที่"
+                   data-en="Use the DDPM LINE account to report incidents and share your location with officials.">
+                    ใช้บัญชี LINE ปภ. รับแจ้งเหตุ เพื่อแจ้งเหตุและส่งตำแหน่งให้เจ้าหน้าที่
+                </p>
+
+                <a class="popup-link"
+                   href="https://lin.ee/MoS2rXU"
+                   target="_blank"
+                   rel="noopener"
+                   data-th="เปิด LINE ปภ. ↗"
+                   data-en="Open DDPM LINE ↗">
+                    เปิด LINE ปภ. ↗
+                </a>
+
+                <p>LINE ID: @1784DDPM</p>
+            </div>
+
+            <div class="emergency-item">
+                <h3 data-th="📢 T-Alert / Cell Broadcast"
+                    data-en="📢 T-Alert / Cell Broadcast">
+                    📢 T-Alert / Cell Broadcast
+                </h3>
+
+                <p data-th="ระบบแจ้งเตือนภัยผ่านโทรศัพท์มือถือ เพื่อแจ้งข้อมูลภัยพิบัติและแนวทางปฏิบัติแก่ประชาชนในพื้นที่เสี่ยง"
+                   data-en="A mobile warning system that sends disaster information and safety instructions to people in affected areas.">
+                    ระบบแจ้งเตือนภัยผ่านโทรศัพท์มือถือ เพื่อแจ้งข้อมูลภัยพิบัติและแนวทางปฏิบัติแก่ประชาชนในพื้นที่เสี่ยง
+                </p>
+
+                <ul>
+                    <li data-th="เปิดการแจ้งเตือนฉุกเฉินในโทรศัพท์ หากอุปกรณ์รองรับ"
+                        data-en="Enable emergency alerts if your device supports them.">
+                        เปิดการแจ้งเตือนฉุกเฉินในโทรศัพท์ หากอุปกรณ์รองรับ
+                    </li>
+
+                    <li data-th="อ่านข้อความและทำตามคำแนะนำจากเจ้าหน้าที่"
+                        data-en="Read alerts and follow official instructions.">
+                        อ่านข้อความและทำตามคำแนะนำจากเจ้าหน้าที่
+                    </li>
+                </ul>
+            </div>
+
+            <div class="emergency-item">
+                <h3 data-th="📱 SMS แจ้งเตือนภัย"
+                    data-en="📱 Emergency SMS Alerts">
+                    📱 SMS แจ้งเตือนภัย
+                </h3>
+
+                <p data-th="ข้อความ SMS แจ้งเตือนภัยจาก ปภ. ใช้ชื่อผู้ส่ง DDPM และไม่มีการแนบลิงก์ให้กด"
+                   data-en="Official DDPM disaster alert SMS messages use the sender name DDPM and do not include clickable links.">
+                    ข้อความ SMS แจ้งเตือนภัยจาก ปภ. ใช้ชื่อผู้ส่ง DDPM และไม่มีการแนบลิงก์ให้กด
+                </p>
+
+                <p style="margin-top:8px; color:#ffd48a;"
+                   data-th="ระวัง SMS ปลอม อย่ากดลิงก์ที่น่าสงสัย"
+                   data-en="Beware of fake SMS messages. Do not click suspicious links.">
+                    ระวัง SMS ปลอม อย่ากดลิงก์ที่น่าสงสัย
+                </p>
+            </div>
+
+        </div>
+
+        <div class="popup-sources">
+            <h3 data-th="📚 แหล่งข้อมูลอ้างอิง"
+                data-en="📚 Official Information Sources">
+                📚 แหล่งข้อมูลอ้างอิง
+            </h3>
+
+            <a href="https://www.disaster.go.th/"
+               target="_blank"
+               rel="noopener">
+                กรมป้องกันและบรรเทาสาธารณภัย (ปภ.)
+            </a>
+
+            <a href="https://pscd.prd.go.th/th/content/category/detail/id/36/iid/425748"
+               target="_blank"
+               rel="noopener">
+                กรมประชาสัมพันธ์ – ข้อมูลระบบแจ้งเตือนภัย T-Alert
+            </a>
+
+            <a href="https://www.tmd.go.th/"
+               target="_blank"
+               rel="noopener">
+                กรมอุตุนิยมวิทยา
+            </a>
+
+            <a href="https://www.dmr.go.th/"
+               target="_blank"
+               rel="noopener">
+                กรมทรัพยากรธรณี
+            </a>
+
+            <a href="https://www.ready.gov/"
+               target="_blank"
+               rel="noopener">
+                Ready.gov – Disaster Preparedness
+            </a>
+        </div>
+
+        <p class="popup-warning"
+           data-th="⚠️ หากเกิดเหตุฉุกเฉิน ให้ตั้งสติและปฏิบัติตามคำแนะนำของเจ้าหน้าที่"
+           data-en="⚠️ Stay calm and follow instructions from emergency authorities.">
+            ⚠️ หากเกิดเหตุฉุกเฉิน ให้ตั้งสติและปฏิบัติตามคำแนะนำของเจ้าหน้าที่
+        </p>
+
+        <button class="close-emergency"
+                id="closeEmergency"
+                type="button"
+                data-th="เข้าใจแล้ว – เข้าสู่คู่มือเอาตัวรอด"
+                data-en="Understood – Enter Safety Guide">
+            เข้าใจแล้ว – เข้าสู่คู่มือเอาตัวรอด
+        </button>
+
+    </div>
+</div>
+
+<header class="navbar">
+    <a href="index.html" class="logo">🌊 DISASTER SIMULATOR</a>
+
+    <nav class="nav-links">
+        <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+        <a href="knowledge.html" data-th="ความรู้ภัยพิบัติ" data-en="Knowledge">ความรู้ภัยพิบัติ</a>
+        <a href="thailand.html" data-th="ภัยพิบัติในไทย" data-en="Thailand">ภัยพิบัติในไทย</a>
+        <a href="world.html" data-th="ภัยพิบัติทั่วโลก" data-en="World">ภัยพิบัติทั่วโลก</a>
+        <a href="simulation.html" data-th="จำลองสถานการณ์" data-en="Simulation">จำลองสถานการณ์</a>
+        <a href="safety.html" class="active" data-th="คู่มือเอาตัวรอด" data-en="Safety Guide">คู่มือเอาตัวรอด</a>
+    </nav>
+
+    <button id="languageBtn" class="language-btn">EN</button>
+</header>
+
+<main class="page-container">
+
+    <section class="hero">
+        <p class="hero-tag">DISASTER SURVIVAL GUIDE</p>
+
+        <h1 data-th="คู่มือเอาตัวรอดจากภัยพิบัติ"
+            data-en="Disaster Survival Guide">
+            คู่มือเอาตัวรอดจากภัยพิบัติ
+        </h1>
+
+        <p data-th="เรียนรู้วิธีเตรียมตัวและปฏิบัติตนอย่างถูกต้องก่อนเกิดเหตุ ขณะเกิดเหตุ และหลังเกิดภัยพิบัติ เพื่อเพิ่มความปลอดภัยให้กับตนเองและคนรอบข้าง"
+           data-en="Learn how to prepare and stay safe before, during, and after disasters to protect yourself and those around you.">
+            เรียนรู้วิธีเตรียมตัวและปฏิบัติตนอย่างถูกต้องก่อนเกิดเหตุ ขณะเกิดเหตุ และหลังเกิดภัยพิบัติ เพื่อเพิ่มความปลอดภัยให้กับตนเองและคนรอบข้าง
+        </p>
+    </section>
+
+    <h2 class="section-title"
+        data-th="เลือกประเภทภัยพิบัติ"
+        data-en="Choose a Disaster">
+        เลือกประเภทภัยพิบัติ
+    </h2>
+
+    <section class="disaster-grid">
+
+        <div class="disaster-card">
+            <div class="disaster-icon">🌊</div>
+            <h3 data-th="น้ำท่วม" data-en="Flood">น้ำท่วม</h3>
+            <p data-th="เรียนรู้การเตรียมตัวและการปฏิบัติตนเมื่อเกิดน้ำท่วม"
+               data-en="Learn how to prepare and respond to floods.">
+                เรียนรู้การเตรียมตัวและการปฏิบัติตนเมื่อเกิดน้ำท่วม
+            </p>
+            <a href="#flood" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+        <div class="disaster-card">
+            <div class="disaster-icon">🌍</div>
+            <h3 data-th="แผ่นดินไหว" data-en="Earthquake">แผ่นดินไหว</h3>
+            <p data-th="เรียนรู้วิธีป้องกันตัวเมื่อเกิดแรงสั่นสะเทือน"
+               data-en="Learn how to protect yourself during an earthquake.">
+                เรียนรู้วิธีป้องกันตัวเมื่อเกิดแรงสั่นสะเทือน
+            </p>
+            <a href="#earthquake" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+        <div class="disaster-card">
+            <div class="disaster-icon">🌪️</div>
+            <h3 data-th="พายุ" data-en="Storm">พายุ</h3>
+            <p data-th="แนวทางเตรียมความพร้อมและหลบภัยจากพายุ"
+               data-en="Learn how to prepare for and stay safe during storms.">
+                แนวทางเตรียมความพร้อมและหลบภัยจากพายุ
+            </p>
+            <a href="#storm" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+        <div class="disaster-card">
+            <div class="disaster-icon">🌊</div>
+            <h3 data-th="สึนามิ" data-en="Tsunami">สึนามิ</h3>
+            <p data-th="เรียนรู้สัญญาณเตือนภัยและการอพยพ"
+               data-en="Learn tsunami warning signs and evacuation procedures.">
+                เรียนรู้สัญญาณเตือนภัยและการอพยพ
+            </p>
+            <a href="#tsunami" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+        <div class="disaster-card">
+            <div class="disaster-icon">🔥</div>
+            <h3 data-th="ไฟป่า" data-en="Wildfire">ไฟป่า</h3>
+            <p data-th="วิธีหลีกเลี่ยงพื้นที่เสี่ยงและป้องกันควันไฟ"
+               data-en="Learn how to avoid wildfire areas and smoke.">
+                วิธีหลีกเลี่ยงพื้นที่เสี่ยงและป้องกันควันไฟ
+            </p>
+            <a href="#wildfire" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+        <div class="disaster-card">
+            <div class="disaster-icon">⛰️</div>
+            <h3 data-th="ดินถล่ม" data-en="Landslide">ดินถล่ม</h3>
+            <p data-th="เรียนรู้สัญญาณอันตรายและการออกจากพื้นที่เสี่ยง"
+               data-en="Learn warning signs and how to leave dangerous areas.">
+                เรียนรู้สัญญาณอันตรายและการออกจากพื้นที่เสี่ยง
+            </p>
+            <a href="#landslide" class="guide-button" data-th="อ่านคู่มือ" data-en="Read Guide">อ่านคู่มือ</a>
+        </div>
+
+    </section>
+
+    <!-- FLOOD -->
+    <section class="guide-section" id="flood">
+        <div class="guide-heading">
+            <span>🌊</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากน้ำท่วม" data-en="Flood Safety Guide">คู่มือเอาตัวรอดจากน้ำท่วม</h2>
+                <p>FLOOD SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ติดตามพยากรณ์อากาศและประกาศเตือนภัย" data-en="Monitor weather forecasts and official warnings.">ติดตามพยากรณ์อากาศและประกาศเตือนภัย</li>
+                    <li data-th="เตรียมเอกสารสำคัญ ยา น้ำดื่ม และอาหารที่เก็บได้นาน" data-en="Prepare important documents, medicine, drinking water, and non-perishable food.">เตรียมเอกสารสำคัญ ยา น้ำดื่ม และอาหารที่เก็บได้นาน</li>
+                    <li data-th="วางแผนเส้นทางอพยพและจุดนัดพบของครอบครัว" data-en="Plan evacuation routes and family meeting points.">วางแผนเส้นทางอพยพและจุดนัดพบของครอบครัว</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ย้ายไปยังพื้นที่สูงและปลอดภัยตามคำแนะนำของเจ้าหน้าที่" data-en="Move to higher, safer ground as instructed by authorities.">ย้ายไปยังพื้นที่สูงและปลอดภัยตามคำแนะนำของเจ้าหน้าที่</li>
+                    <li data-th="หลีกเลี่ยงการเดินหรือขับรถผ่านน้ำท่วม" data-en="Avoid walking or driving through floodwater.">หลีกเลี่ยงการเดินหรือขับรถผ่านน้ำท่วม</li>
+                    <li data-th="หลีกเลี่ยงสายไฟและอุปกรณ์ไฟฟ้าที่สัมผัสน้ำ" data-en="Stay away from power lines and electrical equipment exposed to water.">หลีกเลี่ยงสายไฟและอุปกรณ์ไฟฟ้าที่สัมผัสน้ำ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="กลับเข้าบ้านเมื่อเจ้าหน้าที่อนุญาต" data-en="Return home only when authorities say it is safe.">กลับเข้าบ้านเมื่อเจ้าหน้าที่อนุญาต</li>
+                    <li data-th="ตรวจสอบระบบไฟฟ้าและโครงสร้างบ้านโดยผู้เชี่ยวชาญ" data-en="Have electrical systems and building structures checked by professionals.">ตรวจสอบระบบไฟฟ้าและโครงสร้างบ้านโดยผู้เชี่ยวชาญ</li>
+                    <li data-th="ใช้น้ำสะอาดและอาหารที่ปลอดภัย" data-en="Use clean water and safe food.">ใช้น้ำสะอาดและอาหารที่ปลอดภัย</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่เดินลงไปในน้ำที่ไหลเชี่ยว" data-en="Do not enter fast-moving floodwater.">ไม่เดินลงไปในน้ำที่ไหลเชี่ยว</li>
+                    <li data-th="ไม่สัมผัสปลั๊กหรือสายไฟที่เปียกน้ำ" data-en="Do not touch wet electrical outlets or wires.">ไม่สัมผัสปลั๊กหรือสายไฟที่เปียกน้ำ</li>
+                    <li data-th="ไม่ดื่มน้ำที่อาจปนเปื้อน" data-en="Do not drink potentially contaminated water.">ไม่ดื่มน้ำที่อาจปนเปื้อน</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- EARTHQUAKE -->
+    <section class="guide-section" id="earthquake">
+        <div class="guide-heading">
+            <span>🌍</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากแผ่นดินไหว" data-en="Earthquake Safety Guide">คู่มือเอาตัวรอดจากแผ่นดินไหว</h2>
+                <p>EARTHQUAKE SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ยึดตู้และชั้นวางของให้มั่นคง" data-en="Secure cabinets and shelves.">ยึดตู้และชั้นวางของให้มั่นคง</li>
+                    <li data-th="เตรียมชุดอุปกรณ์ฉุกเฉิน" data-en="Prepare an emergency kit.">เตรียมชุดอุปกรณ์ฉุกเฉิน</li>
+                    <li data-th="รู้ตำแหน่งทางออกและจุดรวมพล" data-en="Know exits and assembly points.">รู้ตำแหน่งทางออกและจุดรวมพล</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="หมอบลง ป้องกันศีรษะและคอ และยึดเกาะใต้โต๊ะที่แข็งแรง" data-en="Drop, Cover, and Hold On under sturdy furniture.">หมอบลง ป้องกันศีรษะและคอ และยึดเกาะใต้โต๊ะที่แข็งแรง</li>
+                    <li data-th="อยู่ห่างจากหน้าต่างและสิ่งของที่อาจตกลงมา" data-en="Stay away from windows and falling objects.">อยู่ห่างจากหน้าต่างและสิ่งของที่อาจตกลงมา</li>
+                    <li data-th="หากอยู่นอกอาคาร ให้อยู่ห่างจากอาคารและเสาไฟ" data-en="If outdoors, move away from buildings and utility poles.">หากอยู่นอกอาคาร ให้อยู่ห่างจากอาคารและเสาไฟ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ระวังอาฟเตอร์ช็อกและปฏิบัติตามคำแนะนำของเจ้าหน้าที่" data-en="Be alert for aftershocks and follow official instructions.">ระวังอาฟเตอร์ช็อกและปฏิบัติตามคำแนะนำของเจ้าหน้าที่</li>
+                    <li data-th="ออกจากอาคารที่เสียหายเมื่อสามารถทำได้อย่างปลอดภัย" data-en="Leave damaged buildings when it is safe to do so.">ออกจากอาคารที่เสียหายเมื่อสามารถทำได้อย่างปลอดภัย</li>
+                    <li data-th="ตรวจสอบข่าวสารจากหน่วยงานทางการ" data-en="Check updates from official agencies.">ตรวจสอบข่าวสารจากหน่วยงานทางการ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่ใช้ลิฟต์ระหว่างเกิดแผ่นดินไหว" data-en="Do not use elevators during an earthquake.">ไม่ใช้ลิฟต์ระหว่างเกิดแผ่นดินไหว</li>
+                    <li data-th="ไม่ยืนใกล้กระจกหรือสิ่งของที่อาจหล่น" data-en="Do not stand near glass or falling objects.">ไม่ยืนใกล้กระจกหรือสิ่งของที่อาจหล่น</li>
+                    <li data-th="ไม่กลับเข้าอาคารที่เสียหายโดยไม่ได้รับอนุญาต" data-en="Do not re-enter damaged buildings without clearance.">ไม่กลับเข้าอาคารที่เสียหายโดยไม่ได้รับอนุญาต</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- STORM -->
+    <section class="guide-section" id="storm">
+        <div class="guide-heading">
+            <span>🌪️</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากพายุ" data-en="Storm Safety Guide">คู่มือเอาตัวรอดจากพายุ</h2>
+                <p>STORM SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ติดตามประกาศเตือนภัยสภาพอากาศ" data-en="Monitor official weather alerts.">ติดตามประกาศเตือนภัยสภาพอากาศ</li>
+                    <li data-th="ตรวจสอบประตู หน้าต่าง และสิ่งของนอกบ้าน" data-en="Check doors, windows, and outdoor objects.">ตรวจสอบประตู หน้าต่าง และสิ่งของนอกบ้าน</li>
+                    <li data-th="เตรียมไฟฉายและอุปกรณ์ฉุกเฉิน" data-en="Prepare flashlights and emergency supplies.">เตรียมไฟฉายและอุปกรณ์ฉุกเฉิน</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="อยู่ภายในอาคารที่มั่นคงและห่างจากหน้าต่าง" data-en="Stay inside a sturdy building away from windows.">อยู่ภายในอาคารที่มั่นคงและห่างจากหน้าต่าง</li>
+                    <li data-th="หลีกเลี่ยงต้นไม้ ป้าย และสิ่งปลูกสร้างที่ไม่มั่นคง" data-en="Avoid trees, signs, and unstable structures.">หลีกเลี่ยงต้นไม้ ป้าย และสิ่งปลูกสร้างที่ไม่มั่นคง</li>
+                    <li data-th="ติดตามคำแนะนำจากหน่วยงานทางการ" data-en="Follow instructions from official agencies.">ติดตามคำแนะนำจากหน่วยงานทางการ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ตรวจสอบความเสียหายก่อนออกจากที่พัก" data-en="Check for damage before leaving shelter.">ตรวจสอบความเสียหายก่อนออกจากที่พัก</li>
+                    <li data-th="ระวังสายไฟหรือสิ่งของที่ตกลงมา" data-en="Watch for fallen wires and debris.">ระวังสายไฟหรือสิ่งของที่ตกลงมา</li>
+                    <li data-th="ติดตามประกาศจนกว่าสถานการณ์จะปลอดภัย" data-en="Monitor updates until conditions are safe.">ติดตามประกาศจนกว่าสถานการณ์จะปลอดภัย</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่ออกไปอยู่กลางแจ้งในช่วงพายุรุนแรง" data-en="Do not stay outdoors during severe storms.">ไม่ออกไปอยู่กลางแจ้งในช่วงพายุรุนแรง</li>
+                    <li data-th="ไม่หลบใต้ต้นไม้ใหญ่" data-en="Do not shelter under large trees.">ไม่หลบใต้ต้นไม้ใหญ่</li>
+                    <li data-th="ไม่สัมผัสสายไฟที่ขาดหรือชำรุด" data-en="Do not touch fallen or damaged power lines.">ไม่สัมผัสสายไฟที่ขาดหรือชำรุด</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- TSUNAMI -->
+    <section class="guide-section" id="tsunami">
+        <div class="guide-heading">
+            <span>🌊</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากสึนามิ" data-en="Tsunami Safety Guide">คู่มือเอาตัวรอดจากสึนามิ</h2>
+                <p>TSUNAMI SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ศึกษาพื้นที่เสี่ยงและเส้นทางอพยพ" data-en="Learn hazard zones and evacuation routes.">ศึกษาพื้นที่เสี่ยงและเส้นทางอพยพ</li>
+                    <li data-th="รู้ตำแหน่งพื้นที่สูงหรือจุดปลอดภัย" data-en="Identify high ground and safe areas.">รู้ตำแหน่งพื้นที่สูงหรือจุดปลอดภัย</li>
+                    <li data-th="เตรียมอุปกรณ์ฉุกเฉินให้พร้อม" data-en="Prepare an emergency kit.">เตรียมอุปกรณ์ฉุกเฉินให้พร้อม</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="หากรู้สึกแผ่นดินไหวรุนแรงใกล้ชายฝั่ง ให้อพยพขึ้นที่สูงทันที" data-en="After strong coastal shaking, move to high ground immediately.">หากรู้สึกแผ่นดินไหวรุนแรงใกล้ชายฝั่ง ให้อพยพขึ้นที่สูงทันที</li>
+                    <li data-th="หากน้ำทะเลลดลงผิดปกติ ให้ออกจากชายฝั่งทันที" data-en="If the sea recedes unusually, leave the coast immediately.">หากน้ำทะเลลดลงผิดปกติ ให้ออกจากชายฝั่งทันที</li>
+                    <li data-th="ปฏิบัติตามเส้นทางอพยพและประกาศเตือนภัย" data-en="Follow evacuation routes and official warnings.">ปฏิบัติตามเส้นทางอพยพและประกาศเตือนภัย</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="อยู่ในพื้นที่ปลอดภัยจนกว่าจะมีประกาศยกเลิกเตือนภัย" data-en="Remain in a safe area until the all-clear is announced.">อยู่ในพื้นที่ปลอดภัยจนกว่าจะมีประกาศยกเลิกเตือนภัย</li>
+                    <li data-th="ระวังคลื่นหลายระลอกที่อาจตามมา" data-en="Be aware that multiple waves may follow.">ระวังคลื่นหลายระลอกที่อาจตามมา</li>
+                    <li data-th="ตรวจสอบข่าวสารจากหน่วยงานทางการ" data-en="Check updates from official agencies.">ตรวจสอบข่าวสารจากหน่วยงานทางการ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่กลับไปชายหาดเพื่อดูคลื่น" data-en="Do not return to the beach to watch waves.">ไม่กลับไปชายหาดเพื่อดูคลื่น</li>
+                    <li data-th="ไม่รอให้เห็นคลื่นก่อนจึงเริ่มอพยพ" data-en="Do not wait to see a wave before evacuating.">ไม่รอให้เห็นคลื่นก่อนจึงเริ่มอพยพ</li>
+                    <li data-th="ไม่กลับเข้าพื้นที่จนกว่าจะได้รับอนุญาต" data-en="Do not return until authorities give clearance.">ไม่กลับเข้าพื้นที่จนกว่าจะได้รับอนุญาต</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- WILDFIRE -->
+    <section class="guide-section" id="wildfire">
+        <div class="guide-heading">
+            <span>🔥</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากไฟป่า" data-en="Wildfire Safety Guide">คู่มือเอาตัวรอดจากไฟป่า</h2>
+                <p>WILDFIRE SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ติดตามข่าวสารและระดับความเสี่ยงไฟป่า" data-en="Monitor wildfire alerts and risk levels.">ติดตามข่าวสารและระดับความเสี่ยงไฟป่า</li>
+                    <li data-th="เตรียมเอกสารและสิ่งของจำเป็นสำหรับอพยพ" data-en="Prepare documents and essential evacuation supplies.">เตรียมเอกสารและสิ่งของจำเป็นสำหรับอพยพ</li>
+                    <li data-th="รู้เส้นทางออกจากพื้นที่เสี่ยง" data-en="Know routes out of the risk area.">รู้เส้นทางออกจากพื้นที่เสี่ยง</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="อพยพเมื่อได้รับคำสั่งจากเจ้าหน้าที่" data-en="Evacuate when instructed by authorities.">อพยพเมื่อได้รับคำสั่งจากเจ้าหน้าที่</li>
+                    <li data-th="หลีกเลี่ยงพื้นที่ที่มีเปลวไฟและควันหนาแน่น" data-en="Avoid areas with flames and heavy smoke.">หลีกเลี่ยงพื้นที่ที่มีเปลวไฟและควันหนาแน่น</li>
+                    <li data-th="หากมีควัน ให้เข้าอาคารที่มีอากาศสะอาดและปิดช่องทางที่ควันเข้ามา" data-en="If smoke is present, seek cleaner indoor air and close openings where smoke enters.">หากมีควัน ให้เข้าอาคารที่มีอากาศสะอาดและปิดช่องทางที่ควันเข้ามา</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="กลับพื้นที่เมื่อได้รับอนุญาต" data-en="Return only when authorities permit.">กลับพื้นที่เมื่อได้รับอนุญาต</li>
+                    <li data-th="ระวังต้นไม้หรือโครงสร้างที่เสียหาย" data-en="Watch for damaged trees and structures.">ระวังต้นไม้หรือโครงสร้างที่เสียหาย</li>
+                    <li data-th="ติดตามคำแนะนำด้านคุณภาพอากาศ" data-en="Follow air quality guidance.">ติดตามคำแนะนำด้านคุณภาพอากาศ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่เข้าไปในพื้นที่ไฟป่าเพื่อถ่ายภาพหรือสำรวจ" data-en="Do not enter wildfire areas to take photos or investigate.">ไม่เข้าไปในพื้นที่ไฟป่าเพื่อถ่ายภาพหรือสำรวจ</li>
+                    <li data-th="ไม่เพิกเฉยต่อคำสั่งอพยพ" data-en="Do not ignore evacuation orders.">ไม่เพิกเฉยต่อคำสั่งอพยพ</li>
+                    <li data-th="ไม่อยู่ในบริเวณที่มีควันหนาแน่น" data-en="Do not remain in areas with heavy smoke.">ไม่อยู่ในบริเวณที่มีควันหนาแน่น</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- LANDSLIDE -->
+    <section class="guide-section" id="landslide">
+        <div class="guide-heading">
+            <span>⛰️</span>
+            <div>
+                <h2 data-th="คู่มือเอาตัวรอดจากดินถล่ม" data-en="Landslide Safety Guide">คู่มือเอาตัวรอดจากดินถล่ม</h2>
+                <p>LANDSLIDE SAFETY</p>
+            </div>
+        </div>
+
+        <div class="guide-content">
+            <div class="guide-card">
+                <h3 data-th="ก่อนเกิดเหตุ" data-en="Before">ก่อนเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="ติดตามประกาศเตือนภัยในช่วงฝนตกหนัก" data-en="Monitor warnings during heavy rainfall.">ติดตามประกาศเตือนภัยในช่วงฝนตกหนัก</li>
+                    <li data-th="สังเกตรอยแตกบนดินหรือสิ่งผิดปกติบริเวณลาดเขา" data-en="Watch for ground cracks and unusual changes on slopes.">สังเกตรอยแตกบนดินหรือสิ่งผิดปกติบริเวณลาดเขา</li>
+                    <li data-th="เตรียมเส้นทางอพยพออกจากพื้นที่ลาดชัน" data-en="Plan evacuation routes away from steep slopes.">เตรียมเส้นทางอพยพออกจากพื้นที่ลาดชัน</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="ขณะเกิดเหตุ" data-en="During">ขณะเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="รีบออกจากบริเวณลาดเขาและทางน้ำที่อาจมีดินไหลผ่าน" data-en="Move away from slopes and channels where debris may flow.">รีบออกจากบริเวณลาดเขาและทางน้ำที่อาจมีดินไหลผ่าน</li>
+                    <li data-th="ไปยังพื้นที่ปลอดภัยตามคำแนะนำของเจ้าหน้าที่" data-en="Move to a safe area as instructed by authorities.">ไปยังพื้นที่ปลอดภัยตามคำแนะนำของเจ้าหน้าที่</li>
+                    <li data-th="แจ้งเตือนคนใกล้เคียงเมื่อสามารถทำได้อย่างปลอดภัย" data-en="Warn nearby people when it is safe to do so.">แจ้งเตือนคนใกล้เคียงเมื่อสามารถทำได้อย่างปลอดภัย</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="หลังเกิดเหตุ" data-en="After">หลังเกิดเหตุ</h3>
+                <ul>
+                    <li data-th="อยู่ห่างจากพื้นที่ดินถล่มและบริเวณลาดเขา" data-en="Stay away from landslide areas and slopes.">อยู่ห่างจากพื้นที่ดินถล่มและบริเวณลาดเขา</li>
+                    <li data-th="ระวังการถล่มซ้ำและติดตามประกาศเตือนภัย" data-en="Watch for further slides and monitor alerts.">ระวังการถล่มซ้ำและติดตามประกาศเตือนภัย</li>
+                    <li data-th="แจ้งเจ้าหน้าที่หากพบผู้ต้องการความช่วยเหลือ" data-en="Contact authorities if anyone needs assistance.">แจ้งเจ้าหน้าที่หากพบผู้ต้องการความช่วยเหลือ</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3 data-th="สิ่งที่ไม่ควรทำ" data-en="What Not to Do">สิ่งที่ไม่ควรทำ</h3>
+                <ul>
+                    <li data-th="ไม่เข้าไปสำรวจบริเวณที่เพิ่งเกิดดินถล่ม" data-en="Do not investigate a recent landslide area.">ไม่เข้าไปสำรวจบริเวณที่เพิ่งเกิดดินถล่ม</li>
+                    <li data-th="ไม่เดินข้ามกระแสดินโคลนหรือน้ำที่ไหลแรง" data-en="Do not cross moving mud or fast-flowing water.">ไม่เดินข้ามกระแสดินโคลนหรือน้ำที่ไหลแรง</li>
+                    <li data-th="ไม่กลับเข้าพื้นที่เสี่ยงโดยไม่ได้รับอนุญาต" data-en="Do not return to risk areas without clearance.">ไม่กลับเข้าพื้นที่เสี่ยงโดยไม่ได้รับอนุญาต</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- EMERGENCY CONTACTS AND ALERTS -->
+    <section class="info-section" id="emergency">
+
+        <h2 class="section-title"
+            data-th="ช่องทางแจ้งเหตุและรับเตือนภัย"
+            data-en="Emergency Contacts & Alerts">
+            ช่องทางแจ้งเหตุและรับเตือนภัย
+        </h2>
+
+        <div class="info-grid">
+
+            <div class="info-card">
+                <h3 data-th="☎️ สายด่วนนิรภัย ปภ." data-en="☎️ DDPM Emergency Hotline">
+                    ☎️ สายด่วนนิรภัย ปภ.
+                </h3>
+
+                <a class="emergency-number" href="tel:1784">1784</a>
+
+                <p data-th="โทรแจ้งเหตุสาธารณภัยและขอความช่วยเหลือจากกรมป้องกันและบรรเทาสาธารณภัย ได้ตลอด 24 ชั่วโมง"
+                   data-en="Call the Department of Disaster Prevention and Mitigation to report disasters and request assistance, 24 hours a day.">
+                    โทรแจ้งเหตุสาธารณภัยและขอความช่วยเหลือจากกรมป้องกันและบรรเทาสาธารณภัย ได้ตลอด 24 ชั่วโมง
+                </p>
+            </div>
+
+            <div class="info-card">
+                <h3 data-th="💬 แจ้งเหตุผ่าน LINE" data-en="💬 Report an Incident via LINE">
+                    💬 แจ้งเหตุผ่าน LINE
+                </h3>
+
+                <p data-th="เพิ่มเพื่อนบัญชี LINE ปภ. รับแจ้งเหตุ 1784 เพื่อแจ้งปัญหาและส่งตำแหน่งของเหตุการณ์ให้เจ้าหน้าที่"
+                   data-en="Add the DDPM 1784 LINE account to report an incident and share its location with officials.">
+                    เพิ่มเพื่อนบัญชี LINE ปภ. รับแจ้งเหตุ 1784 เพื่อแจ้งปัญหาและส่งตำแหน่งของเหตุการณ์ให้เจ้าหน้าที่
+                </p>
+
+                <a class="info-link"
+                   href="https://lin.ee/MoS2rXU"
+                   target="_blank"
+                   rel="noopener"
+                   data-th="เปิด LINE ปภ. รับแจ้งเหตุ 1784 ↗"
+                   data-en="Open DDPM 1784 LINE ↗">
+                    เปิด LINE ปภ. รับแจ้งเหตุ 1784 ↗
+                </a>
+
+                <p style="margin-top:8px;">LINE ID: @1784DDPM</p>
+            </div>
+
+            <div class="info-card">
+                <h3 data-th="📢 ระบบแจ้งเตือนภัย T-Alert" data-en="📢 T-Alert Warning System">
+                    📢 ระบบแจ้งเตือนภัย T-Alert
+                </h3>
+
+                <p data-th="T-Alert เป็นระบบแจ้งเตือนภัยของประเทศไทย โดยสามารถส่งข้อความเตือนผ่านระบบ Cell Broadcast และ SMS เพื่อให้ประชาชนในพื้นที่เสี่ยงรับทราบสถานการณ์และแนวทางปฏิบัติ"
+                   data-en="T-Alert is Thailand's disaster warning system. It can send alerts through Cell Broadcast and SMS to inform people in risk areas about hazards and recommended actions.">
+                    T-Alert เป็นระบบแจ้งเตือนภัยของประเทศไทย โดยสามารถส่งข้อความเตือนผ่านระบบ Cell Broadcast และ SMS เพื่อให้ประชาชนในพื้นที่เสี่ยงรับทราบสถานการณ์และแนวทางปฏิบัติ
+                </p>
+
+                <ul>
+                    <li data-th="เปิดการแจ้งเตือนฉุกเฉินในตั้งค่าโทรศัพท์ หากอุปกรณ์รองรับ"
+                        data-en="Enable emergency alerts in your phone settings if your device supports them.">
+                        เปิดการแจ้งเตือนฉุกเฉินในตั้งค่าโทรศัพท์ หากอุปกรณ์รองรับ
+                    </li>
+
+                    <li data-th="อ่านข้อความเตือนให้ครบ และตรวจสอบคำแนะนำจากหน่วยงานทางการ"
+                        data-en="Read the full alert and check instructions from official agencies.">
+                        อ่านข้อความเตือนให้ครบ และตรวจสอบคำแนะนำจากหน่วยงานทางการ
+                    </li>
+
+                    <li data-th="ปฏิบัติตามคำแนะนำหรือคำสั่งอพยพของเจ้าหน้าที่"
+                        data-en="Follow official safety instructions and evacuation orders.">
+                        ปฏิบัติตามคำแนะนำหรือคำสั่งอพยพของเจ้าหน้าที่
+                    </li>
+                </ul>
+
+                <div class="alert-note"
+                     data-th="หมายเหตุ: การได้รับข้อความแจ้งเตือนขึ้นอยู่กับพื้นที่และความสามารถของอุปกรณ์ ควรติดตามประกาศจากหน่วยงานทางการควบคู่กันเสมอ"
+                     data-en="Note: Alert delivery depends on location and device capability. Always follow updates from official agencies as well.">
+                    หมายเหตุ: การได้รับข้อความแจ้งเตือนขึ้นอยู่กับพื้นที่และความสามารถของอุปกรณ์ ควรติดตามประกาศจากหน่วยงานทางการควบคู่กันเสมอ
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3 data-th="📱 ข้อควรระวังเกี่ยวกับ SMS แจ้งเตือน" data-en="📱 SMS Alert Safety">
+                    📱 ข้อควรระวังเกี่ยวกับ SMS แจ้งเตือน
+                </h3>
+
+                <p data-th="กรมป้องกันและบรรเทาสาธารณภัยระบุว่า SMS แจ้งเตือนภัยจะส่งในชื่อ DDPM และไม่มีการแนบลิงก์ให้กด หากได้รับข้อความที่น่าสงสัย อย่ากดลิงก์หรือให้ข้อมูลส่วนตัว ควรตรวจสอบกับหน่วยงานทางการ"
+                   data-en="DDPM states that its disaster alert SMS messages use the sender name DDPM and do not include clickable links. Do not open suspicious links or share personal information; verify messages with official agencies.">
+                    กรมป้องกันและบรรเทาสาธารณภัยระบุว่า SMS แจ้งเตือนภัยจะส่งในชื่อ DDPM และไม่มีการแนบลิงก์ให้กด หากได้รับข้อความที่น่าสงสัย อย่ากดลิงก์หรือให้ข้อมูลส่วนตัว ควรตรวจสอบกับหน่วยงานทางการ
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <div class="warning">
+        <strong data-th="⚠️ ข้อควรจำ" data-en="⚠️ Important Reminder">
+            ⚠️ ข้อควรจำ
+        </strong>
+
+        <p data-th="ข้อมูลในคู่มือนี้เป็นแนวทางความรู้เบื้องต้น ควรติดตามประกาศจากหน่วยงานทางการ และปฏิบัติตามคำแนะนำของเจ้าหน้าที่ในพื้นที่เสมอ หากมีคำสั่งอพยพให้ปฏิบัติตามทันที"
+           data-en="This guide provides general safety information. Always follow official updates and local authorities. Evacuate immediately when instructed.">
+            ข้อมูลในคู่มือนี้เป็นแนวทางความรู้เบื้องต้น ควรติดตามประกาศจากหน่วยงานทางการ และปฏิบัติตามคำแนะนำของเจ้าหน้าที่ในพื้นที่เสมอ หากมีคำสั่งอพยพให้ปฏิบัติตามทันที
+        </p>
+    </div>
+
+    <section class="source">
+        <h3 data-th="แหล่งข้อมูลสำหรับศึกษาต่อ" data-en="Official Information Sources">
+            แหล่งข้อมูลสำหรับศึกษาต่อ
+        </h3>
+
+        <p>
+            • <a href="https://www.disaster.go.th/" target="_blank" rel="noopener">กรมป้องกันและบรรเทาสาธารณภัย (ปภ.)</a><br>
+
+            • <a href="https://pscd.prd.go.th/th/content/category/detail/id/36/iid/425748" target="_blank" rel="noopener">ข้อมูลระบบแจ้งเตือนภัย T-Alert – กรมประชาสัมพันธ์</a><br>
+
+            • <a href="https://www.tmd.go.th/" target="_blank" rel="noopener">กรมอุตุนิยมวิทยา</a><br>
+
+            • <a href="https://www.dmr.go.th/" target="_blank" rel="noopener">กรมทรัพยากรธรณี</a><br>
+
+            • <a href="https://www.ready.gov/" target="_blank" rel="noopener">Ready.gov – Disaster Preparedness</a>
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    DISASTER SIMULATOR © 2026
+</footer>
+
+<!-- ระบบเปลี่ยนภาษาเดิม -->
+<script src="script.js"></script>
+
+<!-- ระบบควบคุมหน้าต่างแจ้งเตือน -->
+<script>
+    const emergencyModal = document.getElementById("emergencyModal");
+    const closeEmergency = document.getElementById("closeEmergency");
+
+    // ล็อกการเลื่อนหน้าจอขณะที่หน้าต่างเปิดอยู่
+    document.body.style.overflow = "hidden";
+
+    function closeEmergencyModal() {
+        emergencyModal.hidden = true;
+        document.body.style.overflow = "";
+    }
+
+    // ปุ่มปิดหน้าต่าง
+    closeEmergency.addEventListener("click", closeEmergencyModal);
+
+    // คลิกพื้นที่ด้านนอกกรอบเพื่อปิด
+    emergencyModal.addEventListener("click", function(event) {
+        if (event.target === emergencyModal) {
+            closeEmergencyModal();
+        }
+    });
+
+    // กด ESC เพื่อปิดหน้าต่าง
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !emergencyModal.hidden) {
+            closeEmergencyModal();
+        }
+    });
+</script>
+
+</body>
+</html>

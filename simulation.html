@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
+/* WATER VISUAL */
 .water-visual {
     margin: 24px 0;
     padding: 20px;
@@ -41,52 +42,117 @@
     margin: 12px 0;
 }
 
-/* FLOOD SCENE */
-
+/* COMMUNITY SCENE */
 .water-scene {
     position: relative;
-    height: 260px;
+    height: 330px;
     overflow: hidden;
     border: 1px solid #38516b;
     border-radius: 10px;
     background: linear-gradient(
         to bottom,
-        #173d5d 0%,
-        #327ca5 65%,
-        #a2c5d5 100%
+        #75b8d8 0%,
+        #b5d8e7 58%,
+        #d6e5d9 100%
     );
+    isolation: isolate;
 }
 
-/* HOUSE */
-
-.scene-house {
+/* SKY */
+.scene-sun {
     position: absolute;
-    z-index: 2;
+    top: 16px;
     left: 12%;
-    bottom: 35px;
-    font-size: 145px;
-    line-height: 1;
-    filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.3));
+    font-size: 35px;
+    z-index: 0;
 }
-
-/* CLOUD */
 
 .scene-cloud {
     position: absolute;
-    top: 12px;
+    top: 10px;
     right: 18%;
-    font-size: 42px;
-    opacity: 0.85;
+    font-size: 43px;
+    opacity: .9;
+    z-index: 0;
 }
 
-/* ROAD */
+/* TREES */
+.scene-tree {
+    position: absolute;
+    bottom: 52px;
+    font-size: 48px;
+    z-index: 2;
+    line-height: 1;
+    filter: drop-shadow(2px 3px 3px rgba(0,0,0,.2));
+}
 
+.tree-one { left: 1%; }
+.tree-two { right: 1%; }
+
+/* BUILDINGS */
+.scene-building {
+    position: absolute;
+    bottom: 52px;
+    z-index: 2;
+    line-height: 1;
+    text-align: center;
+    filter: drop-shadow(2px 3px 3px rgba(0,0,0,.2));
+}
+
+.building-one {
+    left: 5%;
+    font-size: 100px;
+}
+
+.building-two {
+    left: 25%;
+    font-size: 88px;
+}
+
+.building-three {
+    left: 44%;
+    font-size: 104px;
+}
+
+.building-four {
+    right: 5%;
+    font-size: 100px;
+}
+
+.building-five {
+    right: 25%;
+    font-size: 88px;
+}
+
+.building-caption {
+    display: block;
+    margin-top: 2px;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: rgba(8,20,35,.75);
+    color: white;
+    font-size: 9px;
+    white-space: nowrap;
+}
+
+/* STREET LIGHTS */
+.scene-lamp {
+    position: absolute;
+    bottom: 52px;
+    z-index: 2;
+    font-size: 45px;
+}
+
+.lamp-one { left: 39%; }
+.lamp-two { right: 40%; }
+
+/* ROAD */
 .scene-road {
     position: absolute;
-    z-index: 1;
+    z-index: 3;
     bottom: 0;
     width: 100%;
-    height: 65px;
+    height: 54px;
     background: #536477;
     border-top: 4px solid #a9b6c4;
 }
@@ -94,28 +160,166 @@
 .scene-road::after {
     content: "";
     position: absolute;
-    top: 29px;
+    top: 24px;
     left: 0;
     width: 100%;
     border-top: 3px dashed #e5eaf0;
 }
 
-/* WATER */
+/* PEOPLE AND VEHICLES */
+#sceneActivity {
+    position: absolute;
+    z-index: 4;
+    bottom: 17px;
+    left: 0;
+    width: 100%;
+    height: 75px;
+    pointer-events: none;
+}
 
+.scene-object {
+    position: absolute;
+    bottom: 0;
+    font-size: 46px;
+    line-height: 1;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,.25));
+    animation: objectAppear .6s ease both;
+}
+
+.scene-object.person {
+    font-size: 39px;
+}
+
+.scene-object.car {
+    font-size: 49px;
+}
+
+.scene-object.motorcycle {
+    font-size: 43px;
+}
+
+.scene-object.warning {
+    font-size: 38px;
+}
+
+@keyframes objectAppear {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* PEOPLE INSIDE HOMES - LEVEL 2 */
+.scene-indoor-people {
+    position: absolute;
+    z-index: 4;
+    font-size: 24px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,.3));
+    animation: objectAppear .6s ease both;
+}
+
+.indoor-one {
+    left: 12%;
+    bottom: 116px;
+}
+
+.indoor-two {
+    left: 31%;
+    bottom: 108px;
+}
+
+.indoor-three {
+    right: 13%;
+    bottom: 116px;
+}
+
+.indoor-four {
+    left: 48%;
+    bottom: 135px;
+}
+
+.indoor-five {
+    right: 31%;
+    bottom: 105px;
+}
+
+/* PEOPLE ON ROOFTOPS - LEVEL 3 */
+.scene-roof-people {
+    position: absolute;
+    z-index: 8;
+    font-size: 29px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,.4));
+    animation: helpWave 1s ease-in-out infinite;
+}
+
+.roof-one {
+    left: 12%;
+    bottom: 142px;
+}
+
+.roof-two {
+    left: 29%;
+    bottom: 142px;
+}
+
+.roof-three {
+    left: 47%;
+    bottom: 151px;
+}
+
+.roof-four {
+    right: 26%;
+    bottom: 142px;
+}
+
+.roof-five {
+    right: 7%;
+    bottom: 142px;
+}
+
+.roof-six {
+    left: 18%;
+    bottom: 155px;
+}
+
+.roof-seven {
+    right: 17%;
+    bottom: 155px;
+}
+
+@keyframes helpWave {
+    0%, 100% {
+        transform: rotate(-8deg) translateY(0);
+    }
+    50% {
+        transform: rotate(8deg) translateY(-4px);
+    }
+}
+
+/* WATER */
 .water-fill {
     position: absolute;
-    z-index: 3;
+    z-index: 5;
     bottom: 0;
     left: 0;
     width: 100%;
     height: 10%;
     background: linear-gradient(
         to bottom,
-        rgba(55, 213, 255, 0.78),
-        rgba(0, 111, 220, 0.96)
+        rgba(55,213,255,.78),
+        rgba(0,111,220,.96)
     );
     border-top: 3px solid #8ceaff;
     transition: height 1.5s ease;
+    pointer-events: none;
 }
 
 .water-fill::after {
@@ -128,7 +332,7 @@
     background: repeating-linear-gradient(
         90deg,
         transparent 0 25px,
-        rgba(255,255,255,0.35) 26px 45px
+        rgba(255,255,255,.35) 26px 45px
     );
     animation: waterWave 3s linear infinite;
 }
@@ -140,7 +344,7 @@
 
 .water-label {
     position: absolute;
-    z-index: 4;
+    z-index: 6;
     right: 12px;
     bottom: 10px;
     color: white;
@@ -148,6 +352,40 @@
     font-weight: bold;
     letter-spacing: 1px;
     text-shadow: 0 1px 4px #00345a;
+}
+
+/* RESCUE BOAT */
+#sceneBoat {
+    position: absolute;
+    z-index: 9;
+    left: 38%;
+    bottom: 6%;
+    font-size: 62px;
+    line-height: 1;
+    display: none;
+    pointer-events: none;
+    filter: drop-shadow(2px 3px 3px rgba(0,0,0,.3));
+    animation: boatFloat 2s ease-in-out infinite;
+}
+
+@keyframes boatFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(-5px) rotate(1deg);
+    }
+}
+
+/* SCENE CONDITION */
+.scene-condition {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #102b43;
+    color: #b9d9ed;
+    font-size: 12px;
+    line-height: 1.6;
 }
 
 .water-scale {
@@ -166,6 +404,7 @@
     line-height: 1.7;
 }
 
+/* HISTORY */
 .history-item {
     margin: 12px 0;
     padding: 16px;
@@ -200,9 +439,10 @@
 
 .choice-button:disabled {
     cursor: not-allowed;
-    opacity: 0.85;
+    opacity: .85;
 }
 
+/* MOBILE */
 @media (max-width: 600px) {
     .water-visual {
         padding: 14px;
@@ -213,16 +453,112 @@
     }
 
     .water-scene {
-        height: 220px;
+        height: 260px;
     }
 
-    .scene-house {
-        font-size: 105px;
-        bottom: 35px;
+    .scene-building {
+        bottom: 46px;
+    }
+
+    .scene-tree {
+        bottom: 46px;
+        font-size: 34px;
+    }
+
+    .building-one,
+    .building-four {
+        font-size: 68px;
+    }
+
+    .building-two,
+    .building-five {
+        font-size: 60px;
+    }
+
+    .building-three {
+        font-size: 70px;
+    }
+
+    .scene-lamp {
+        bottom: 46px;
+        font-size: 32px;
     }
 
     .scene-road {
-        height: 55px;
+        height: 46px;
+    }
+
+    .scene-road::after {
+        top: 20px;
+    }
+
+    #sceneActivity {
+        bottom: 14px;
+    }
+
+    .scene-object {
+        font-size: 36px;
+    }
+
+    .scene-object.person {
+        font-size: 30px;
+    }
+
+    .scene-object.car {
+        font-size: 38px;
+    }
+
+    .scene-object.motorcycle {
+        font-size: 34px;
+    }
+
+    .scene-object.warning {
+        font-size: 30px;
+    }
+
+    .scene-indoor-people {
+        font-size: 17px;
+    }
+
+    .indoor-one,
+    .indoor-three {
+        bottom: 95px;
+    }
+
+    .indoor-two {
+        bottom: 90px;
+    }
+
+    .indoor-four {
+        bottom: 110px;
+    }
+
+    .indoor-five {
+        bottom: 88px;
+    }
+
+    .scene-roof-people {
+        font-size: 21px;
+    }
+
+    .roof-one,
+    .roof-two,
+    .roof-four,
+    .roof-five {
+        bottom: 115px;
+    }
+
+    .roof-three {
+        bottom: 122px;
+    }
+
+    .roof-six,
+    .roof-seven {
+        bottom: 125px;
+    }
+
+    #sceneBoat {
+        font-size: 48px;
     }
 }
 </style>
@@ -247,179 +583,201 @@
 
 <main class="page-container">
 
-    <section class="page-heading">
-        <p class="hero-tag">INTERACTIVE DISASTER TRAINING</p>
+<section class="page-heading">
+    <p class="hero-tag">INTERACTIVE DISASTER TRAINING</p>
+    <h1 data-th="ระบบจำลองสถานการณ์ภัยพิบัติ"
+        data-en="Disaster Simulation">
+        ระบบจำลองสถานการณ์ภัยพิบัติ
+    </h1>
+    <p data-th="ฝึกการตัดสินใจผ่านสถานการณ์จำลอง เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ"
+       data-en="Practice decision-making through simulated scenarios, learn the outcomes, and evaluate your disaster preparedness.">
+        ฝึกการตัดสินใจผ่านสถานการณ์จำลอง
+        เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ
+    </p>
+</section>
 
-        <h1 data-th="ระบบจำลองสถานการณ์ภัยพิบัติ"
-            data-en="Disaster Simulation">
-            ระบบจำลองสถานการณ์ภัยพิบัติ
-        </h1>
+<section class="simulation-container" id="simulationArea">
 
-        <p
-            data-th="ฝึกการตัดสินใจผ่านสถานการณ์จำลอง เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ"
-            data-en="Practice decision-making through simulated scenarios, learn the outcomes, and evaluate your disaster preparedness.">
-            ฝึกการตัดสินใจผ่านสถานการณ์จำลอง
-            เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ
-        </p>
-    </section>
-
-    <section class="simulation-container" id="simulationArea">
-
-        <div class="simulation-top">
-            <div>
-                <span class="section-label">FLOOD SIMULATION</span>
-                <h2 data-th="สถานการณ์จำลองน้ำท่วม"
-                    data-en="Flood Scenario">
-                    สถานการณ์จำลองน้ำท่วม
-                </h2>
-            </div>
-            <div class="simulation-icon">🌊</div>
-        </div>
-
-        <div class="simulation-progress">
-            <div class="progress-info">
-                <span id="levelText">ระดับ 1 จาก 3</span>
-                <span id="scoreText">คะแนน: 0 / 30</span>
-            </div>
-
-            <div class="progress-track">
-                <div id="progressBar"></div>
-            </div>
-        </div>
-
-        <!-- WARNING -->
-
-        <div id="stageNotice" class="stage-notice">
-
-            <div class="notice-heading">
-                <span class="notice-live">● SIMULATION ALERT</span>
-                <span class="notice-agency">DISASTER WARNING CENTER</span>
-            </div>
-
-            <h2 id="noticeTitle"></h2>
-            <p id="noticeDescription"></p>
-
-            <div class="notice-ticker">
-                <span class="ticker-label"
-                      data-th="สถานการณ์ล่าสุด"
-                      data-en="Latest Update">
-                    สถานการณ์ล่าสุด
-                </span>
-                <span id="noticeTicker"></span>
-            </div>
-
-            <p class="notice-disclaimer" id="noticeDisclaimer"></p>
-
-            <button id="noticeButton" class="notice-button">
-                รับทราบและเริ่มจำลอง →
-            </button>
-        </div>
-
-        <!-- SCENARIO -->
-
-        <div id="scenarioContent" hidden>
-
-            <div class="scenario-level" id="levelLabel">LEVEL 01</div>
-
-            <h3 id="scenarioTitle"></h3>
-
-            <p id="scenarioDescription" class="scenario-description"></p>
-
-            <div class="scenario-alert">
-                <span>⚠</span>
-                <p id="alertText"></p>
-            </div>
-
-            <!-- WATER VISUAL -->
-
-            <div class="water-visual">
-
-                <div class="water-visual-header">
-                    <h3 data-th="ภาพจำลองระดับน้ำ"
-                        data-en="Flood Level Visualization">
-                        ภาพจำลองระดับน้ำ
-                    </h3>
-                    <span id="waterPercent">10%</span>
-                </div>
-
-                <p id="waterStatus"></p>
-
-                <div class="water-scene">
-                    <div class="scene-house">🏠</div>
-                    <div class="scene-cloud">☁️</div>
-                    <div class="scene-road"></div>
-                    <div id="waterFill" class="water-fill"></div>
-                    <div class="water-label">FLOOD WATER</div>
-                </div>
-
-                <div class="water-scale">
-                    <span data-th="ระดับต่ำ" data-en="LOW">ระดับต่ำ</span>
-                    <span data-th="ระดับปานกลาง" data-en="MEDIUM">ระดับปานกลาง</span>
-                    <span data-th="ระดับสูง" data-en="HIGH">ระดับสูง</span>
-                </div>
-
-                <p class="water-disclaimer"
-                   data-th="ภาพประกอบระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้ ไม่ใช่มาตรวัดระดับน้ำจริง"
-                   data-en="This water visualization is for learning only and does not represent actual water measurements.">
-                    ภาพประกอบระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้
-                    ไม่ใช่มาตรวัดระดับน้ำจริง
-                </p>
-
-            </div>
-
-            <h3 class="choice-heading" id="choiceHeading">
-                คุณจะเลือกทำอย่างไร?
-            </h3>
-
-            <div id="choicesContainer" class="choices-container"></div>
-
-            <div id="feedbackBox" class="feedback-box" hidden>
-                <h3 id="feedbackTitle"></h3>
-                <p id="feedbackDescription"></p>
-            </div>
-
-            <button id="nextButton" class="simulation-button" hidden>
-                ไปยังระดับถัดไป →
-            </button>
-
-        </div>
-
-        <!-- REPORT -->
-
-        <div id="reportContent" hidden>
-
-            <div class="report-icon">📊</div>
-
-            <h2 data-th="รายงานผลการจำลอง"
-                data-en="Simulation Report">
-                รายงานผลการจำลอง
+    <div class="simulation-top">
+        <div>
+            <span class="section-label">FLOOD SIMULATION</span>
+            <h2 data-th="สถานการณ์จำลองน้ำท่วม"
+                data-en="Flood Scenario">
+                สถานการณ์จำลองน้ำท่วม
             </h2>
+        </div>
+        <div class="simulation-icon">🌊</div>
+    </div>
 
-            <div class="total-score">
-                <span id="reportScore">0</span>
-                <small>/ 30 POINTS</small>
-            </div>
+    <div class="simulation-progress">
+        <div class="progress-info">
+            <span id="levelText">ระดับ 1 จาก 3</span>
+            <span id="scoreText">คะแนน: 0 / 30</span>
+        </div>
+        <div class="progress-track">
+            <div id="progressBar"></div>
+        </div>
+    </div>
 
-            <h3 id="reportMessage"></h3>
-            <p id="reportAdvice"></p>
+    <!-- WARNING -->
+    <div id="stageNotice" class="stage-notice">
+        <div class="notice-heading">
+            <span class="notice-live">● SIMULATION ALERT</span>
+            <span class="notice-agency">DISASTER WARNING CENTER</span>
+        </div>
+        <h2 id="noticeTitle"></h2>
+        <p id="noticeDescription"></p>
+        <div class="notice-ticker">
+            <span class="ticker-label" data-th="สถานการณ์ล่าสุด"
+                  data-en="Latest Update">สถานการณ์ล่าสุด</span>
+            <span id="noticeTicker"></span>
+        </div>
+        <p class="notice-disclaimer" id="noticeDisclaimer"></p>
+        <button id="noticeButton" class="notice-button">
+            รับทราบและเริ่มจำลอง →
+        </button>
+    </div>
 
-            <h3 data-th="ประวัติการตัดสินใจ"
-                data-en="Decision History">
-                ประวัติการตัดสินใจ
-            </h3>
+    <!-- SCENARIO -->
+    <div id="scenarioContent" hidden>
 
-            <div id="reportHistory" class="report-history"></div>
+        <div class="scenario-level" id="levelLabel">LEVEL 01</div>
+        <h3 id="scenarioTitle"></h3>
+        <p id="scenarioDescription" class="scenario-description"></p>
 
-            <button id="restartButton"
-                    class="simulation-button"
-                    data-th="เริ่มจำลองอีกครั้ง"
-                    data-en="Restart Simulation">
-                เริ่มจำลองอีกครั้ง
-            </button>
-
+        <div class="scenario-alert">
+            <span>⚠</span>
+            <p id="alertText"></p>
         </div>
 
-    </section>
+        <!-- COMMUNITY VISUAL -->
+        <div class="water-visual">
+            <div class="water-visual-header">
+                <h3 data-th="ภาพจำลองชุมชนและระดับน้ำ"
+                    data-en="Community and Flood Visualization">
+                    ภาพจำลองชุมชนและระดับน้ำ
+                </h3>
+                <span id="waterPercent">10%</span>
+            </div>
+
+            <p id="waterStatus"></p>
+
+            <div class="water-scene">
+
+                <div class="scene-sun">🌤️</div>
+                <div class="scene-cloud">☁️</div>
+
+                <div class="scene-tree tree-one">🌳</div>
+                <div class="scene-tree tree-two">🌴</div>
+
+                <div class="scene-building building-one">
+                    🏠
+                    <span class="building-caption"
+                          data-th="บ้านพักอาศัย"
+                          data-en="House">บ้านพักอาศัย</span>
+                </div>
+
+                <div class="scene-building building-two">
+                    🏡
+                    <span class="building-caption"
+                          data-th="บ้านเรือน"
+                          data-en="Home">บ้านเรือน</span>
+                </div>
+
+                <div class="scene-building building-three">
+                    🏢
+                    <span class="building-caption"
+                          data-th="อาคารพาณิชย์"
+                          data-en="Building">อาคารพาณิชย์</span>
+                </div>
+
+                <div class="scene-building building-four">
+                    🏪
+                    <span class="building-caption"
+                          data-th="ร้านค้า"
+                          data-en="Shop">ร้านค้า</span>
+                </div>
+
+                <div class="scene-building building-five">
+                    🏬
+                    <span class="building-caption"
+                          data-th="ร้านสะดวกซื้อ"
+                          data-en="Convenience Store">ร้านสะดวกซื้อ</span>
+                </div>
+
+                <div class="scene-lamp lamp-one">💡</div>
+                <div class="scene-lamp lamp-two">💡</div>
+
+                <div class="scene-road"></div>
+
+                <div id="sceneActivity"></div>
+
+                <div id="waterFill" class="water-fill"></div>
+                <div class="water-label">FLOOD WATER</div>
+
+                <div id="sceneBoat">🚤</div>
+
+            </div>
+
+            <div id="sceneCondition" class="scene-condition"></div>
+
+            <div class="water-scale">
+                <span data-th="ระดับต่ำ" data-en="LOW">ระดับต่ำ</span>
+                <span data-th="ระดับปานกลาง" data-en="MEDIUM">ระดับปานกลาง</span>
+                <span data-th="ระดับสูง" data-en="HIGH">ระดับสูง</span>
+            </div>
+
+            <p class="water-disclaimer"
+               data-th="ภาพประกอบชุมชนและระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้ ไม่ใช่มาตรวัดระดับน้ำจริง"
+               data-en="The community and water visuals are for learning only and do not represent actual water measurements.">
+                ภาพประกอบชุมชนและระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้
+                ไม่ใช่มาตรวัดระดับน้ำจริง
+            </p>
+        </div>
+
+        <h3 class="choice-heading" id="choiceHeading">
+            คุณจะเลือกทำอย่างไร?
+        </h3>
+
+        <div id="choicesContainer" class="choices-container"></div>
+
+        <div id="feedbackBox" class="feedback-box" hidden>
+            <h3 id="feedbackTitle"></h3>
+            <p id="feedbackDescription"></p>
+        </div>
+
+        <button id="nextButton" class="simulation-button" hidden>
+            ไปยังระดับถัดไป →
+        </button>
+    </div>
+
+    <!-- REPORT -->
+    <div id="reportContent" hidden>
+        <div class="report-icon">📊</div>
+        <h2 data-th="รายงานผลการจำลอง"
+            data-en="Simulation Report">รายงานผลการจำลอง</h2>
+
+        <div class="total-score">
+            <span id="reportScore">0</span>
+            <small>/ 30 POINTS</small>
+        </div>
+
+        <h3 id="reportMessage"></h3>
+        <p id="reportAdvice"></p>
+
+        <h3 data-th="ประวัติการตัดสินใจ"
+            data-en="Decision History">ประวัติการตัดสินใจ</h3>
+
+        <div id="reportHistory" class="report-history"></div>
+
+        <button id="restartButton" class="simulation-button"
+                data-th="เริ่มจำลองอีกครั้ง"
+                data-en="Restart Simulation">
+            เริ่มจำลองอีกครั้ง
+        </button>
+    </div>
+
+</section>
 </main>
 
 <footer class="footer">
@@ -429,9 +787,7 @@
 <script src="script.js"></script>
 
 <script>
-/* =========================
-   SIMULATION DATA
-========================= */
+/* SIMULATION DATA */
 
 const simulationData = {
     th: [
@@ -531,9 +887,7 @@ const simulationData = {
     ]
 };
 
-/* =========================
-   WARNING NOTICE DATA
-========================= */
+/* WARNING NOTICE DATA */
 
 const noticeData = {
     th: [
@@ -579,13 +933,9 @@ const noticeData = {
     ]
 };
 
-/* =========================
-   WATER LEVEL
-========================= */
-
-// ระดับน้ำตามที่กำหนด
-const waterLevels = [10, 20, 40];
-const waterVisualHeights = [10, 20, 40];
+/* WATER LEVEL */
+const waterLevels = [10, 25, 40];
+const waterVisualHeights = [10, 25, 40];
 
 const waterDescriptions = {
     th: [
@@ -600,28 +950,74 @@ const waterDescriptions = {
     ]
 };
 
-/* =========================
-   CORRECT ANSWERS
-========================= */
+const sceneConditions = {
+    th: [
+        "🟢 ระดับ 1: ชุมชนยังดำเนินชีวิตตามปกติ มีประชาชนและยานพาหนะสัญจรบนถนนจำนวนมาก",
+        "🟡 ระดับ 2: น้ำเริ่มท่วมถนน ประชาชนส่วนใหญ่เข้าไปอยู่ภายในบ้านและอาคาร",
+        "🔴 ระดับ 3: น้ำท่วมรุนแรง มีประชาชนอยู่บนหลังคาโบกมือขอความช่วยเหลือ และมีเรือกู้ภัยเข้ามาในพื้นที่"
+    ],
+    en: [
+        "🟢 Level 1: The community is operating normally, with many residents and vehicles on the road.",
+        "🟡 Level 2: Water is covering parts of the road. Residents have moved inside their homes and buildings.",
+        "🔴 Level 3: Severe flooding. Residents are on rooftops waving for help, with a rescue boat in the area."
+    ]
+};
 
-// Level 1 = A
-// Level 2 = B
-// Level 3 = A
+/* COMMUNITY ACTIVITY */
+const communityActivity = [
+
+    /* LEVEL 1: MORE PEOPLE AND VEHICLES */
+    `
+    <span class="scene-object car" style="left:2%">🚗</span>
+    <span class="scene-object car" style="left:18%">🚙</span>
+    <span class="scene-object motorcycle" style="left:34%">🏍️</span>
+    <span class="scene-object car" style="left:51%">🚕</span>
+    <span class="scene-object motorcycle" style="left:68%">🏍️</span>
+    <span class="scene-object car" style="left:84%">🚗</span>
+
+    <span class="scene-object person" style="left:10%">🚶</span>
+    <span class="scene-object person" style="left:25%">🚶‍♀️</span>
+    <span class="scene-object person" style="left:42%">🧍</span>
+    <span class="scene-object person" style="left:59%">🚶</span>
+    <span class="scene-object person" style="left:75%">🚶‍♀️</span>
+    <span class="scene-object person" style="left:92%">🧍</span>
+    `,
+
+    /* LEVEL 2: PEOPLE INSIDE HOMES */
+    `
+    <span class="scene-indoor-people indoor-one">🧍‍♂️</span>
+    <span class="scene-indoor-people indoor-two">🧍‍♀️</span>
+    <span class="scene-indoor-people indoor-three">🧍‍♂️</span>
+    <span class="scene-indoor-people indoor-four">🧍‍♀️</span>
+    <span class="scene-indoor-people indoor-five">🧍‍♂️</span>
+
+    <span class="scene-object warning" style="left:72%">⚠️</span>
+    `,
+
+    /* LEVEL 3: PEOPLE WAVING FOR HELP ON ROOFTOPS */
+    `
+    <span class="scene-roof-people roof-one">🙋‍♂️</span>
+    <span class="scene-roof-people roof-two">🙋‍♀️</span>
+    <span class="scene-roof-people roof-three">🙋‍♂️</span>
+    <span class="scene-roof-people roof-four">🙋‍♀️</span>
+    <span class="scene-roof-people roof-five">🙋‍♂️</span>
+    <span class="scene-roof-people roof-six">🙋</span>
+    <span class="scene-roof-people roof-seven">🙋</span>
+
+    <span class="scene-object warning" style="left:75%">🚨</span>
+    `
+];
+
+/* CORRECT ANSWERS */
 const correctAnswers = [0, 1, 0];
 
-/* =========================
-   GAME VARIABLES
-========================= */
-
+/* GAME VARIABLES */
 let currentLevel = 0;
 let totalScore = 0;
 let decisionHistory = [];
 let answered = false;
 
-/* =========================
-   ELEMENTS
-========================= */
-
+/* ELEMENTS */
 const choicesContainer = document.getElementById("choicesContainer");
 const feedbackBox = document.getElementById("feedbackBox");
 const nextButton = document.getElementById("nextButton");
@@ -631,10 +1027,32 @@ function getLanguage() {
     return document.documentElement.lang === "en" ? "en" : "th";
 }
 
-/* =========================
-   RENDER WARNING
-========================= */
+/* RENDER COMMUNITY */
+function renderCommunity() {
+    const lang = getLanguage();
 
+    document.getElementById("sceneActivity").innerHTML =
+        communityActivity[currentLevel];
+
+    document.getElementById("sceneCondition").textContent =
+        sceneConditions[lang][currentLevel];
+
+    const boat = document.getElementById("sceneBoat");
+
+    if (currentLevel === 1 || currentLevel === 2) {
+        boat.style.display = "block";
+
+        boat.style.bottom =
+            `calc(${waterVisualHeights[currentLevel]}% - 14px)`;
+
+        boat.style.left =
+            currentLevel === 1 ? "38%" : "48%";
+    } else {
+        boat.style.display = "none";
+    }
+}
+
+/* RENDER WARNING */
 function renderNotice(level) {
     const lang = getLanguage();
     const notice = noticeData[lang][level];
@@ -654,10 +1072,7 @@ function renderNotice(level) {
         : "This is a fictional training scenario, not a real warning from any government agency.";
 }
 
-/* =========================
-   RENDER SCENARIO
-========================= */
-
+/* RENDER SCENARIO */
 function renderScenario() {
     const lang = getLanguage();
     const scenario = simulationData[lang][currentLevel];
@@ -687,7 +1102,6 @@ function renderScenario() {
         lang === "th" ? "คุณจะเลือกทำอย่างไร?" : "What would you choose to do?";
 
     /* WATER */
-
     document.getElementById("waterFill").style.height =
         waterVisualHeights[currentLevel] + "%";
 
@@ -697,8 +1111,10 @@ function renderScenario() {
     document.getElementById("waterStatus").textContent =
         waterDescriptions[lang][currentLevel];
 
-    /* CHOICES */
+    /* COMMUNITY */
+    renderCommunity();
 
+    /* CHOICES */
     choicesContainer.innerHTML = "";
 
     scenario.choices.forEach((choice, index) => {
@@ -707,7 +1123,6 @@ function renderScenario() {
         button.className = "choice-button";
         button.textContent = String.fromCharCode(65 + index) + ". " + choice;
 
-        // หากเคยตอบแล้ว ให้แสดงผลเดิม ไม่อนุญาตให้ตอบซ้ำ
         if (answered) {
             button.disabled = true;
 
@@ -729,8 +1144,7 @@ function renderScenario() {
         choicesContainer.appendChild(button);
     });
 
-    /* FEEDBACK AFTER LANGUAGE CHANGE */
-
+    /* FEEDBACK */
     if (answered && decisionHistory[currentLevel]) {
         const saved = decisionHistory[currentLevel];
 
@@ -761,10 +1175,7 @@ function renderScenario() {
     progressBar.style.width = (currentLevel / 3 * 100) + "%";
 }
 
-/* =========================
-   SELECT ANSWER
-========================= */
-
+/* SELECT ANSWER */
 function selectChoice(index) {
     if (answered) return;
 
@@ -795,10 +1206,7 @@ function selectChoice(index) {
         : `Score: ${totalScore} / 30`;
 }
 
-/* =========================
-   SHOW REPORT
-========================= */
-
+/* SHOW REPORT */
 function showReport() {
     document.getElementById("stageNotice").hidden = true;
     document.getElementById("scenarioContent").hidden = true;
@@ -853,8 +1261,7 @@ function showReport() {
             : (lang === "th" ? "ผลลัพธ์: ไม่ถูกต้อง" : "Result: Incorrect");
 
         const feedback = document.createElement("small");
-        feedback.textContent =
-            scenario.feedback[item.choiceIndex];
+        feedback.textContent = scenario.feedback[item.choiceIndex];
 
         card.append(title, choice, result, feedback);
         history.appendChild(card);
@@ -863,10 +1270,7 @@ function showReport() {
     progressBar.style.width = "100%";
 }
 
-/* =========================
-   NEXT LEVEL
-========================= */
-
+/* NEXT LEVEL */
 nextButton.addEventListener("click", () => {
     if (currentLevel < 2) {
         currentLevel++;
@@ -877,18 +1281,12 @@ nextButton.addEventListener("click", () => {
     }
 });
 
-/* =========================
-   START SCENARIO
-========================= */
-
+/* START SCENARIO */
 document.getElementById("noticeButton").addEventListener("click", () => {
     renderScenario();
 });
 
-/* =========================
-   RESTART
-========================= */
-
+/* RESTART */
 document.getElementById("restartButton").addEventListener("click", () => {
     currentLevel = 0;
     totalScore = 0;
@@ -896,14 +1294,10 @@ document.getElementById("restartButton").addEventListener("click", () => {
     answered = false;
 
     progressBar.style.width = "0%";
-
     renderNotice(0);
 });
 
-/* =========================
-   LANGUAGE CHANGE
-========================= */
-
+/* LANGUAGE CHANGE */
 document.getElementById("languageBtn").addEventListener("click", () => {
     setTimeout(() => {
         const stageNotice = document.getElementById("stageNotice");
@@ -920,12 +1314,8 @@ document.getElementById("languageBtn").addEventListener("click", () => {
     }, 50);
 });
 
-/* =========================
-   INITIALIZE
-========================= */
-
+/* INITIALIZE */
 renderNotice(0);
-
 </script>
 
 </body>

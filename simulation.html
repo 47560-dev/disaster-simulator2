@@ -1,0 +1,932 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disaster Simulation</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.water-visual {
+    margin: 24px 0;
+    padding: 20px;
+    background: #0b1929;
+    border: 1px solid #29435e;
+    border-radius: 12px;
+}
+
+.water-visual-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.water-visual-header h3 {
+    color: #42d9f5;
+    font-size: 17px;
+    margin: 0;
+}
+
+#waterPercent {
+    color: #42d9f5;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+#waterStatus {
+    color: #b9cce0;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+/* FLOOD SCENE */
+
+.water-scene {
+    position: relative;
+    height: 260px;
+    overflow: hidden;
+    border: 1px solid #38516b;
+    border-radius: 10px;
+    background: linear-gradient(
+        to bottom,
+        #173d5d 0%,
+        #327ca5 65%,
+        #a2c5d5 100%
+    );
+}
+
+/* HOUSE */
+
+.scene-house {
+    position: absolute;
+    z-index: 2;
+    left: 12%;
+    bottom: 35px;
+    font-size: 145px;
+    line-height: 1;
+    filter: drop-shadow(2px 3px 3px rgba(0,0,0,0.3));
+}
+
+/* CLOUD */
+
+.scene-cloud {
+    position: absolute;
+    top: 12px;
+    right: 18%;
+    font-size: 42px;
+    opacity: 0.85;
+}
+
+/* ROAD */
+
+.scene-road {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    width: 100%;
+    height: 65px;
+    background: #536477;
+    border-top: 4px solid #a9b6c4;
+}
+
+.scene-road::after {
+    content: "";
+    position: absolute;
+    top: 29px;
+    left: 0;
+    width: 100%;
+    border-top: 3px dashed #e5eaf0;
+}
+
+/* WATER */
+
+.water-fill {
+    position: absolute;
+    z-index: 3;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 10%;
+    background: linear-gradient(
+        to bottom,
+        rgba(55, 213, 255, 0.78),
+        rgba(0, 111, 220, 0.96)
+    );
+    border-top: 3px solid #8ceaff;
+    transition: height 1.5s ease;
+}
+
+.water-fill::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 0;
+    width: 200%;
+    height: 12px;
+    background: repeating-linear-gradient(
+        90deg,
+        transparent 0 25px,
+        rgba(255,255,255,0.35) 26px 45px
+    );
+    animation: waterWave 3s linear infinite;
+}
+
+@keyframes waterWave {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.water-label {
+    position: absolute;
+    z-index: 4;
+    right: 12px;
+    bottom: 10px;
+    color: white;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 4px #00345a;
+}
+
+.water-scale {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    color: #9eb5cc;
+    font-size: 11px;
+}
+
+.water-disclaimer {
+    margin: 12px 0 0;
+    color: #8196aa;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.history-item {
+    margin: 12px 0;
+    padding: 16px;
+    border: 1px solid #29435e;
+    border-radius: 10px;
+    background: #0b1929;
+}
+
+.history-item strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #42d9f5;
+}
+
+.history-item p {
+    margin: 6px 0;
+}
+
+.history-item small {
+    display: block;
+    line-height: 1.6;
+    color: #b9cce0;
+}
+
+.correct-choice {
+    border: 2px solid #35c98b !important;
+}
+
+.wrong-choice {
+    border: 2px solid #ef6464 !important;
+}
+
+.choice-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    .water-visual {
+        padding: 14px;
+    }
+
+    .water-scale {
+        font-size: 9px;
+    }
+
+    .water-scene {
+        height: 220px;
+    }
+
+    .scene-house {
+        font-size: 105px;
+        bottom: 35px;
+    }
+
+    .scene-road {
+        height: 55px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="index.html" class="logo">🌊 DISASTER SIMULATOR</a>
+
+    <nav class="nav-links">
+        <a href="index.html" data-th="หน้าหลัก" data-en="Home">หน้าหลัก</a>
+        <a href="knowledge.html" data-th="ความรู้ภัยพิบัติ" data-en="Knowledge">ความรู้ภัยพิบัติ</a>
+        <a href="thailand.html" data-th="ภัยพิบัติในไทย" data-en="Thailand">ภัยพิบัติในไทย</a>
+        <a href="world.html" data-th="ภัยพิบัติทั่วโลก" data-en="World">ภัยพิบัติทั่วโลก</a>
+        <a href="simulation.html" data-th="จำลองสถานการณ์" data-en="Simulation">จำลองสถานการณ์</a>
+        <a href="safety.html" data-th="คู่มือเอาตัวรอด" data-en="Safety Guide">คู่มือเอาตัวรอด</a>
+    </nav>
+
+    <button id="languageBtn" class="language-btn">EN</button>
+</header>
+
+<main class="page-container">
+
+    <section class="page-heading">
+        <p class="hero-tag">INTERACTIVE DISASTER TRAINING</p>
+
+        <h1 data-th="ระบบจำลองสถานการณ์ภัยพิบัติ"
+            data-en="Disaster Simulation">
+            ระบบจำลองสถานการณ์ภัยพิบัติ
+        </h1>
+
+        <p
+            data-th="ฝึกการตัดสินใจผ่านสถานการณ์จำลอง เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ"
+            data-en="Practice decision-making through simulated scenarios, learn the outcomes, and evaluate your disaster preparedness.">
+            ฝึกการตัดสินใจผ่านสถานการณ์จำลอง
+            เรียนรู้ผลลัพธ์และประเมินความพร้อมในการรับมือภัยพิบัติ
+        </p>
+    </section>
+
+    <section class="simulation-container" id="simulationArea">
+
+        <div class="simulation-top">
+            <div>
+                <span class="section-label">FLOOD SIMULATION</span>
+                <h2 data-th="สถานการณ์จำลองน้ำท่วม"
+                    data-en="Flood Scenario">
+                    สถานการณ์จำลองน้ำท่วม
+                </h2>
+            </div>
+            <div class="simulation-icon">🌊</div>
+        </div>
+
+        <div class="simulation-progress">
+            <div class="progress-info">
+                <span id="levelText">ระดับ 1 จาก 3</span>
+                <span id="scoreText">คะแนน: 0 / 30</span>
+            </div>
+
+            <div class="progress-track">
+                <div id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- WARNING -->
+
+        <div id="stageNotice" class="stage-notice">
+
+            <div class="notice-heading">
+                <span class="notice-live">● SIMULATION ALERT</span>
+                <span class="notice-agency">DISASTER WARNING CENTER</span>
+            </div>
+
+            <h2 id="noticeTitle"></h2>
+            <p id="noticeDescription"></p>
+
+            <div class="notice-ticker">
+                <span class="ticker-label"
+                      data-th="สถานการณ์ล่าสุด"
+                      data-en="Latest Update">
+                    สถานการณ์ล่าสุด
+                </span>
+                <span id="noticeTicker"></span>
+            </div>
+
+            <p class="notice-disclaimer" id="noticeDisclaimer"></p>
+
+            <button id="noticeButton" class="notice-button">
+                รับทราบและเริ่มจำลอง →
+            </button>
+        </div>
+
+        <!-- SCENARIO -->
+
+        <div id="scenarioContent" hidden>
+
+            <div class="scenario-level" id="levelLabel">LEVEL 01</div>
+
+            <h3 id="scenarioTitle"></h3>
+
+            <p id="scenarioDescription" class="scenario-description"></p>
+
+            <div class="scenario-alert">
+                <span>⚠</span>
+                <p id="alertText"></p>
+            </div>
+
+            <!-- WATER VISUAL -->
+
+            <div class="water-visual">
+
+                <div class="water-visual-header">
+                    <h3 data-th="ภาพจำลองระดับน้ำ"
+                        data-en="Flood Level Visualization">
+                        ภาพจำลองระดับน้ำ
+                    </h3>
+                    <span id="waterPercent">10%</span>
+                </div>
+
+                <p id="waterStatus"></p>
+
+                <div class="water-scene">
+                    <div class="scene-house">🏠</div>
+                    <div class="scene-cloud">☁️</div>
+                    <div class="scene-road"></div>
+                    <div id="waterFill" class="water-fill"></div>
+                    <div class="water-label">FLOOD WATER</div>
+                </div>
+
+                <div class="water-scale">
+                    <span data-th="ระดับต่ำ" data-en="LOW">ระดับต่ำ</span>
+                    <span data-th="ระดับปานกลาง" data-en="MEDIUM">ระดับปานกลาง</span>
+                    <span data-th="ระดับสูง" data-en="HIGH">ระดับสูง</span>
+                </div>
+
+                <p class="water-disclaimer"
+                   data-th="ภาพประกอบระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้ ไม่ใช่มาตรวัดระดับน้ำจริง"
+                   data-en="This water visualization is for learning only and does not represent actual water measurements.">
+                    ภาพประกอบระดับน้ำเป็นภาพจำลองเพื่อการเรียนรู้
+                    ไม่ใช่มาตรวัดระดับน้ำจริง
+                </p>
+
+            </div>
+
+            <h3 class="choice-heading" id="choiceHeading">
+                คุณจะเลือกทำอย่างไร?
+            </h3>
+
+            <div id="choicesContainer" class="choices-container"></div>
+
+            <div id="feedbackBox" class="feedback-box" hidden>
+                <h3 id="feedbackTitle"></h3>
+                <p id="feedbackDescription"></p>
+            </div>
+
+            <button id="nextButton" class="simulation-button" hidden>
+                ไปยังระดับถัดไป →
+            </button>
+
+        </div>
+
+        <!-- REPORT -->
+
+        <div id="reportContent" hidden>
+
+            <div class="report-icon">📊</div>
+
+            <h2 data-th="รายงานผลการจำลอง"
+                data-en="Simulation Report">
+                รายงานผลการจำลอง
+            </h2>
+
+            <div class="total-score">
+                <span id="reportScore">0</span>
+                <small>/ 30 POINTS</small>
+            </div>
+
+            <h3 id="reportMessage"></h3>
+            <p id="reportAdvice"></p>
+
+            <h3 data-th="ประวัติการตัดสินใจ"
+                data-en="Decision History">
+                ประวัติการตัดสินใจ
+            </h3>
+
+            <div id="reportHistory" class="report-history"></div>
+
+            <button id="restartButton"
+                    class="simulation-button"
+                    data-th="เริ่มจำลองอีกครั้ง"
+                    data-en="Restart Simulation">
+                เริ่มจำลองอีกครั้ง
+            </button>
+
+        </div>
+
+    </section>
+</main>
+
+<footer class="footer">
+    DISASTER SIMULATOR © 2026
+</footer>
+
+<script src="script.js"></script>
+
+<script>
+/* =========================
+   SIMULATION DATA
+========================= */
+
+const simulationData = {
+    th: [
+        {
+            title: "ฝนตกหนักในพื้นที่ชุมชน",
+            description: "ฝนตกต่อเนื่องหลายชั่วโมง เริ่มมีน้ำขังตามถนน และมีรายงานว่าน้ำในคลองเพิ่มสูงขึ้น คุณอยู่ในบ้านพักอาศัยและต้องตัดสินใจว่าจะทำอย่างไร",
+            alert: "โปรดติดตามประกาศเตือนภัยและประเมินสถานการณ์อย่างรอบคอบ",
+            choices: [
+                "ติดตามข่าวสารและเตรียมสิ่งของจำเป็นไว้ใกล้ตัว",
+                "เดินลงไปสำรวจระดับน้ำในบริเวณที่น้ำกำลังไหล",
+                "เพิกเฉยต่อประกาศเตือนภัย"
+            ],
+            feedback: [
+                "ดีมาก! การติดตามข่าวสารและเตรียมพร้อมช่วยให้รับมือสถานการณ์ได้ดีขึ้น",
+                "ไม่ควรเสี่ยงเข้าไปในบริเวณน้ำไหล เพราะอาจเกิดอันตรายได้",
+                "การเพิกเฉยต่อประกาศเตือนภัยอาจทำให้เตรียมตัวไม่ทัน"
+            ]
+        },
+        {
+            title: "ระดับน้ำเริ่มเพิ่มสูงขึ้น",
+            description: "ฝนยังคงตกต่อเนื่อง ระดับน้ำเริ่มเพิ่มขึ้นจากเดิมและมีน้ำขังบริเวณถนนบางส่วน ประชาชนในพื้นที่ได้รับประกาศเตือนให้เตรียมพร้อมรับมือ",
+            alert: "ระดับน้ำเพิ่มสูงขึ้น ควรเตรียมแผนการอพยพและติดตามคำแนะนำจากเจ้าหน้าที่",
+            choices: [
+                "รอจนกว่าน้ำจะเข้าบ้านก่อนจึงค่อยเตรียมตัว",
+                "เตรียมเอกสารสำคัญ ยา และของจำเป็น พร้อมติดตามประกาศจากเจ้าหน้าที่",
+                "ออกเดินทางผ่านถนนที่มีน้ำท่วมเพื่อไปยังพื้นที่อื่นทันที"
+            ],
+            feedback: [
+                "การรอจนเกิดน้ำท่วมอาจทำให้มีเวลาเตรียมตัวไม่เพียงพอ",
+                "ถูกต้อง! การเตรียมของจำเป็นและติดตามประกาศช่วยให้พร้อมรับมือ",
+                "ไม่ควรเดินทางผ่านเส้นทางที่มีน้ำท่วม ควรปฏิบัติตามคำแนะนำของเจ้าหน้าที่"
+            ]
+        },
+        {
+            title: "สถานการณ์น้ำท่วมรุนแรง",
+            description: "ระดับน้ำเพิ่มสูงขึ้นอย่างต่อเนื่อง หน่วยงานประกาศเตือนภัยระดับรุนแรงและแจ้งให้อพยพประชาชนในพื้นที่เสี่ยง",
+            alert: "มีคำแนะนำให้อพยพ ควรปฏิบัติตามคำสั่งของเจ้าหน้าที่และใช้เส้นทางที่ปลอดภัย",
+            choices: [
+                "อพยพไปยังจุดปลอดภัยตามเส้นทางที่เจ้าหน้าที่กำหนด",
+                "อยู่ในบ้านต่อไปโดยไม่สนใจประกาศ",
+                "เดินลุยน้ำออกไปเองโดยไม่ตรวจสอบเส้นทาง"
+            ],
+            feedback: [
+                "ถูกต้อง! การอพยพตามคำแนะนำของเจ้าหน้าที่เป็นทางเลือกที่เหมาะสม",
+                "การไม่ปฏิบัติตามประกาศอพยพอาจเพิ่มความเสี่ยงต่อชีวิต",
+                "การเดินลุยน้ำโดยไม่ตรวจสอบเส้นทางอาจเกิดอันตราย"
+            ]
+        }
+    ],
+
+    en: [
+        {
+            title: "Heavy Rain in the Community",
+            description: "It has been raining for several hours. Water is collecting on roads and the nearby canal is rising. You are at home and must decide what to do.",
+            alert: "Monitor official warnings and carefully assess the situation.",
+            choices: [
+                "Monitor updates and prepare essential supplies",
+                "Walk into flowing water to check its depth",
+                "Ignore the weather warnings"
+            ],
+            feedback: [
+                "Good choice! Monitoring updates and preparing supplies helps you respond safely.",
+                "Entering flowing water is dangerous and should be avoided.",
+                "Ignoring warnings may leave you unprepared."
+            ]
+        },
+        {
+            title: "Water Levels Are Rising",
+            description: "The rain continues. Water levels have risen slightly and some water is collecting on roads. Residents have been advised to prepare.",
+            alert: "Water levels are rising. Prepare an evacuation plan and follow official advice.",
+            choices: [
+                "Wait until water enters the house before preparing",
+                "Prepare documents, medicine, and essentials while monitoring official updates",
+                "Travel immediately through flooded roads"
+            ],
+            feedback: [
+                "Waiting may leave too little time to prepare.",
+                "Correct! Preparing essentials and following official updates improves readiness.",
+                "Avoid flooded roads and follow instructions from authorities."
+            ]
+        },
+        {
+            title: "Severe Flooding",
+            description: "Water levels continue to rise. Authorities issue a severe warning and advise residents in risk areas to evacuate.",
+            alert: "An evacuation advisory has been issued. Follow official instructions and use designated safe routes.",
+            choices: [
+                "Evacuate to a safe location using an official route",
+                "Stay home and ignore the evacuation advisory",
+                "Walk through floodwater without checking the route"
+            ],
+            feedback: [
+                "Correct! Following official evacuation instructions is the safest choice.",
+                "Ignoring evacuation advice may increase the risk to your safety.",
+                "Walking through floodwater without checking the route can be dangerous."
+            ]
+        }
+    ]
+};
+
+/* =========================
+   WARNING NOTICE DATA
+========================= */
+
+const noticeData = {
+    th: [
+        {
+            title: "ประกาศเตือนภัยฝนตกหนักและพายุ",
+            description: "ศูนย์เฝ้าระวังสภาพอากาศในสถานการณ์จำลอง รายงานว่ามีกลุ่มเมฆฝนและพายุฝนฟ้าคะนองเคลื่อนตัวเข้าสู่พื้นที่ชุมชน คาดว่าจะมีฝนตกหนักต่อเนื่อง ขอให้ประชาชนติดตามสถานการณ์และเตรียมสิ่งของจำเป็น",
+            ticker: "แจ้งเตือน: คาดว่าจะมีฝนตกหนักต่อเนื่องในพื้นที่เป็นเวลา 3 วัน และอาจเกิดน้ำท่วมขังในพื้นที่ลุ่มต่ำ",
+            button: "รับทราบและเริ่มจำลอง →"
+        },
+        {
+            title: "ประกาศเตือนภัยระดับ 2 — น้ำท่วมเพิ่มสูงขึ้น",
+            description: "รายงานสถานการณ์จำลองพบว่าฝนตกต่อเนื่องเป็นวันที่ 3 ปริมาณน้ำในคลองและทางระบายน้ำเพิ่มสูงขึ้น ขอให้ประชาชนเตรียมเอกสารสำคัญและติดตามคำแนะนำจากเจ้าหน้าที่",
+            ticker: "สถานการณ์ล่าสุด: ระดับน้ำเพิ่มขึ้นและเริ่มมีน้ำขังบริเวณถนนบางส่วน",
+            button: "รับทราบและเข้าสู่ระดับ 2 →"
+        },
+        {
+            title: "ประกาศเตือนภัยระดับ 3 — น้ำท่วมรุนแรง",
+            description: "รายงานสถานการณ์จำลองระบุว่าฝนตกหนักต่อเนื่องและมีน้ำไหลเข้าพื้นที่ชุมชนหลายจุด ระดับน้ำในบางพื้นที่สูงขึ้นอย่างมาก หน่วยงานที่เกี่ยวข้องประกาศเตือนให้ประชาชนในพื้นที่เสี่ยงอพยพไปยังจุดปลอดภัยตามเส้นทางที่กำหนด",
+            ticker: "สถานการณ์ฉุกเฉิน: มีคำแนะนำให้อพยพประชาชนในพื้นที่เสี่ยง ห้ามเข้าใกล้กระแสน้ำหรือเส้นทางที่มีน้ำท่วม",
+            button: "รับทราบและเข้าสู่ระดับ 3 →"
+        }
+    ],
+
+    en: [
+        {
+            title: "Weather Warning — Heavy Rain and Storms",
+            description: "The simulated weather monitoring center reports storm clouds moving toward the community. Heavy rainfall is expected. Residents should monitor updates and prepare essential supplies.",
+            ticker: "WARNING: Heavy rain is expected to continue for 3 days, with possible flooding in low-lying areas.",
+            button: "Acknowledge and Start →"
+        },
+        {
+            title: "Level 2 Warning — Rising Floodwater",
+            description: "The simulation reports continued rainfall. Water levels in canals and drainage systems are rising. Residents should prepare important documents and follow official advice.",
+            ticker: "LATEST UPDATE: Water levels have risen and some water is collecting on roads.",
+            button: "Acknowledge and Continue to Level 2 →"
+        },
+        {
+            title: "Level 3 Warning — Severe Flooding",
+            description: "The simulation reports continued heavy rain and flooding in several communities. Water levels have risen significantly. Residents in risk areas are advised to evacuate to designated safe locations.",
+            ticker: "EMERGENCY UPDATE: Residents in risk areas are advised to evacuate. Stay away from flowing water and flooded roads.",
+            button: "Acknowledge and Continue to Level 3 →"
+        }
+    ]
+};
+
+/* =========================
+   WATER LEVEL
+========================= */
+
+// ระดับน้ำตามที่กำหนด
+const waterLevels = [10, 20, 40];
+const waterVisualHeights = [10, 20, 40];
+
+const waterDescriptions = {
+    th: [
+        "ระดับน้ำจำลอง: มีน้ำขังเล็กน้อยบริเวณถนน",
+        "ระดับน้ำจำลอง: น้ำเพิ่มสูงขึ้นและเริ่มท่วมบริเวณถนน",
+        "ระดับน้ำจำลอง: น้ำท่วมสูงขึ้นจนกระทบพื้นที่ชุมชน"
+    ],
+    en: [
+        "Simulated water level: A small amount of water is collecting on the road.",
+        "Simulated water level: Water has risen and is beginning to cover the road.",
+        "Simulated water level: Floodwater has risen and is affecting the community."
+    ]
+};
+
+/* =========================
+   CORRECT ANSWERS
+========================= */
+
+// Level 1 = A
+// Level 2 = B
+// Level 3 = A
+const correctAnswers = [0, 1, 0];
+
+/* =========================
+   GAME VARIABLES
+========================= */
+
+let currentLevel = 0;
+let totalScore = 0;
+let decisionHistory = [];
+let answered = false;
+
+/* =========================
+   ELEMENTS
+========================= */
+
+const choicesContainer = document.getElementById("choicesContainer");
+const feedbackBox = document.getElementById("feedbackBox");
+const nextButton = document.getElementById("nextButton");
+const progressBar = document.getElementById("progressBar");
+
+function getLanguage() {
+    return document.documentElement.lang === "en" ? "en" : "th";
+}
+
+/* =========================
+   RENDER WARNING
+========================= */
+
+function renderNotice(level) {
+    const lang = getLanguage();
+    const notice = noticeData[lang][level];
+
+    document.getElementById("stageNotice").hidden = false;
+    document.getElementById("scenarioContent").hidden = true;
+    document.getElementById("reportContent").hidden = true;
+
+    document.getElementById("noticeTitle").textContent = notice.title;
+    document.getElementById("noticeDescription").textContent = notice.description;
+    document.getElementById("noticeTicker").textContent = notice.ticker;
+    document.getElementById("noticeButton").textContent = notice.button;
+
+    document.getElementById("noticeDisclaimer").textContent =
+        lang === "th"
+        ? "ประกาศนี้เป็นสถานการณ์สมมติสำหรับการฝึกจำลองเท่านั้น ไม่ใช่ประกาศเตือนภัยจริงจากหน่วยงานราชการ"
+        : "This is a fictional training scenario, not a real warning from any government agency.";
+}
+
+/* =========================
+   RENDER SCENARIO
+========================= */
+
+function renderScenario() {
+    const lang = getLanguage();
+    const scenario = simulationData[lang][currentLevel];
+
+    document.getElementById("stageNotice").hidden = true;
+    document.getElementById("scenarioContent").hidden = false;
+    document.getElementById("reportContent").hidden = true;
+
+    document.getElementById("levelLabel").textContent =
+        "LEVEL 0" + (currentLevel + 1);
+
+    document.getElementById("levelText").textContent =
+        lang === "th"
+        ? `ระดับ ${currentLevel + 1} จาก 3`
+        : `Level ${currentLevel + 1} of 3`;
+
+    document.getElementById("scoreText").textContent =
+        lang === "th"
+        ? `คะแนน: ${totalScore} / 30`
+        : `Score: ${totalScore} / 30`;
+
+    document.getElementById("scenarioTitle").textContent = scenario.title;
+    document.getElementById("scenarioDescription").textContent = scenario.description;
+    document.getElementById("alertText").textContent = scenario.alert;
+
+    document.getElementById("choiceHeading").textContent =
+        lang === "th" ? "คุณจะเลือกทำอย่างไร?" : "What would you choose to do?";
+
+    /* WATER */
+
+    document.getElementById("waterFill").style.height =
+        waterVisualHeights[currentLevel] + "%";
+
+    document.getElementById("waterPercent").textContent =
+        waterLevels[currentLevel] + "%";
+
+    document.getElementById("waterStatus").textContent =
+        waterDescriptions[lang][currentLevel];
+
+    /* CHOICES */
+
+    choicesContainer.innerHTML = "";
+
+    scenario.choices.forEach((choice, index) => {
+        const button = document.createElement("button");
+
+        button.className = "choice-button";
+        button.textContent = String.fromCharCode(65 + index) + ". " + choice;
+
+        // หากเคยตอบแล้ว ให้แสดงผลเดิม ไม่อนุญาตให้ตอบซ้ำ
+        if (answered) {
+            button.disabled = true;
+
+            if (index === correctAnswers[currentLevel]) {
+                button.classList.add("correct-choice");
+            }
+
+            if (
+                decisionHistory[currentLevel] &&
+                index === decisionHistory[currentLevel].choiceIndex &&
+                !decisionHistory[currentLevel].correct
+            ) {
+                button.classList.add("wrong-choice");
+            }
+        } else {
+            button.addEventListener("click", () => selectChoice(index));
+        }
+
+        choicesContainer.appendChild(button);
+    });
+
+    /* FEEDBACK AFTER LANGUAGE CHANGE */
+
+    if (answered && decisionHistory[currentLevel]) {
+        const saved = decisionHistory[currentLevel];
+
+        document.getElementById("feedbackTitle").textContent =
+            saved.correct
+            ? (lang === "th" ? "✓ ตัดสินใจได้ดี!" : "✓ Good Decision!")
+            : (lang === "th" ? "⚠ ควรปรับปรุงการตัดสินใจ" : "⚠ Decision Needs Improvement");
+
+        document.getElementById("feedbackDescription").textContent =
+            scenario.feedback[saved.choiceIndex];
+
+        feedbackBox.className =
+            saved.correct ? "feedback-box success" : "feedback-box warning";
+
+        feedbackBox.hidden = false;
+
+        nextButton.textContent =
+            currentLevel === 2
+            ? (lang === "th" ? "ดูรายงานผล ➜" : "View Report ➜")
+            : (lang === "th" ? "ไปยังระดับถัดไป ➜" : "Next Level ➜");
+
+        nextButton.hidden = false;
+    } else {
+        feedbackBox.hidden = true;
+        nextButton.hidden = true;
+    }
+
+    progressBar.style.width = (currentLevel / 3 * 100) + "%";
+}
+
+/* =========================
+   SELECT ANSWER
+========================= */
+
+function selectChoice(index) {
+    if (answered) return;
+
+    answered = true;
+
+    const lang = getLanguage();
+    const scenario = simulationData[lang][currentLevel];
+
+    const correctIndex = correctAnswers[currentLevel];
+    const isCorrect = index === correctIndex;
+    const score = isCorrect ? 10 : 0;
+
+    totalScore += score;
+
+    decisionHistory[currentLevel] = {
+        level: currentLevel + 1,
+        choiceIndex: index,
+        choice: scenario.choices[index],
+        correct: isCorrect,
+        score: score
+    };
+
+    renderScenario();
+
+    document.getElementById("scoreText").textContent =
+        lang === "th"
+        ? `คะแนน: ${totalScore} / 30`
+        : `Score: ${totalScore} / 30`;
+}
+
+/* =========================
+   SHOW REPORT
+========================= */
+
+function showReport() {
+    document.getElementById("stageNotice").hidden = true;
+    document.getElementById("scenarioContent").hidden = true;
+    document.getElementById("reportContent").hidden = false;
+
+    const lang = getLanguage();
+
+    document.getElementById("reportScore").textContent = totalScore;
+
+    document.getElementById("reportMessage").textContent =
+        totalScore === 30
+        ? (lang === "th"
+            ? "ยอดเยี่ยม! คุณพร้อมรับมือกับสถานการณ์"
+            : "Excellent! You made strong decisions.")
+        : totalScore >= 10
+        ? (lang === "th"
+            ? "ทำได้ดี แต่ยังมีสิ่งที่ควรเรียนรู้เพิ่มเติม"
+            : "Good effort! There is still more to learn.")
+        : (lang === "th"
+            ? "ควรศึกษาแนวทางรับมือภัยพิบัติเพิ่มเติม"
+            : "Learn more about disaster preparedness.");
+
+    document.getElementById("reportAdvice").textContent =
+        lang === "th"
+        ? "การจำลองนี้เป็นแบบฝึกหัดเพื่อการเรียนรู้ ควรติดตามประกาศและปฏิบัติตามคำแนะนำของหน่วยงานที่เกี่ยวข้องในสถานการณ์จริง"
+        : "This simulation is for learning. In real emergencies, follow official warnings and instructions from relevant authorities.";
+
+    const history = document.getElementById("reportHistory");
+    history.innerHTML = "";
+
+    decisionHistory.forEach((item, index) => {
+        const scenario = simulationData[lang][index];
+
+        const card = document.createElement("div");
+        card.className = "history-item";
+
+        const title = document.createElement("strong");
+        title.textContent =
+            lang === "th"
+            ? `ระดับ ${item.level} — ${item.score} คะแนน`
+            : `Level ${item.level} — ${item.score} points`;
+
+        const choice = document.createElement("p");
+        choice.textContent =
+            (lang === "th" ? "คำตอบที่เลือก: " : "Your choice: ") +
+            scenario.choices[item.choiceIndex];
+
+        const result = document.createElement("p");
+        result.textContent =
+            item.correct
+            ? (lang === "th" ? "ผลลัพธ์: ถูกต้อง" : "Result: Correct")
+            : (lang === "th" ? "ผลลัพธ์: ไม่ถูกต้อง" : "Result: Incorrect");
+
+        const feedback = document.createElement("small");
+        feedback.textContent =
+            scenario.feedback[item.choiceIndex];
+
+        card.append(title, choice, result, feedback);
+        history.appendChild(card);
+    });
+
+    progressBar.style.width = "100%";
+}
+
+/* =========================
+   NEXT LEVEL
+========================= */
+
+nextButton.addEventListener("click", () => {
+    if (currentLevel < 2) {
+        currentLevel++;
+        answered = false;
+        renderNotice(currentLevel);
+    } else {
+        showReport();
+    }
+});
+
+/* =========================
+   START SCENARIO
+========================= */
+
+document.getElementById("noticeButton").addEventListener("click", () => {
+    renderScenario();
+});
+
+/* =========================
+   RESTART
+========================= */
+
+document.getElementById("restartButton").addEventListener("click", () => {
+    currentLevel = 0;
+    totalScore = 0;
+    decisionHistory = [];
+    answered = false;
+
+    progressBar.style.width = "0%";
+
+    renderNotice(0);
+});
+
+/* =========================
+   LANGUAGE CHANGE
+========================= */
+
+document.getElementById("languageBtn").addEventListener("click", () => {
+    setTimeout(() => {
+        const stageNotice = document.getElementById("stageNotice");
+        const scenarioContent = document.getElementById("scenarioContent");
+        const reportContent = document.getElementById("reportContent");
+
+        if (!stageNotice.hidden) {
+            renderNotice(currentLevel);
+        } else if (!scenarioContent.hidden) {
+            renderScenario();
+        } else if (!reportContent.hidden) {
+            showReport();
+        }
+    }, 50);
+});
+
+/* =========================
+   INITIALIZE
+========================= */
+
+renderNotice(0);
+
+</script>
+
+</body>
+</html>
